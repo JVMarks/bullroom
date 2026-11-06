@@ -12108,3 +12108,41 @@ button.ui-portfolio__total:focus-visible {
 .ui-an__dot { fill: var(--ui-text); stroke: var(--ui-bg-solid); stroke-width: 2; }
 .ui-an__chart .ui-an__n { fill: var(--ui-text); font-weight: 700; }
 .ui-rb__mcp { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c4b5fd; border-radius: 4px; color: #c4b5fd; font-size: 10px; font-weight: 700; vertical-align: 1px; }
+
+/* Modo real: tela cheia para aprovar uma ficha ou resolver uma parada. REAL em vermelho, TESTE em âmbar: nunca se confundem. */
+.ui-lv { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 11, 16, 0.86); }
+.ui-lv[hidden] { display: none; }
+.ui-lv__card { width: min(500px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border: 1px solid var(--ui-line-strong); border-radius: 12px; background: var(--ui-bg-solid); color: var(--ui-text); font-size: 14px; }
+.ui-lv__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ui-lv__tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+.ui-lv__tag.is-real { background: #e3262b; color: #fff; }
+.ui-lv__tag.is-test { background: #e9a13b; color: #1c1305; }
+.ui-lv__secs { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ui-lv__title { margin: 2px 0 0; font-size: 20px; line-height: 1.25; }
+.ui-lv__title.is-alert { color: #fecaca; }
+.ui-lv__route { margin: 0; font-size: 15px; font-weight: 700; }
+.ui-lv__detail { margin: 0; color: var(--ui-muted); }
+.ui-lv__timer { height: 4px; border-radius: 2px; overflow: hidden; background: var(--ui-line-strong); margin: 2px 0 4px; }
+.ui-lv__timer i { display: block; height: 100%; background: var(--ui-text); transform-origin: left; }
+.ui-lv__kv { display: flex; justify-content: space-between; gap: 14px; color: var(--ui-muted); }
+.ui-lv__kv b { color: var(--ui-text); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.ui-lv__kv b.is-gain { color: #4ade80; }
+.ui-lv__kv b.is-loss { color: #f87171; }
+.ui-lv__small { margin: 2px 0 0; font-size: 12.5px; color: var(--ui-muted); }
+.ui-lv__error { margin: 2px 0 0; padding: 6px 9px; border: 1px solid #f87171; border-radius: 6px; color: #fecaca; font-size: 13px; }
+.ui-lv__error[hidden] { display: none; }
+.ui-lv__expo { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid #e3262b; border-radius: 8px; background: #2a1214; }
+.ui-lv__expo p { margin: 0; font-weight: 700; color: #fde4e4; }
+.ui-lv__btns { display: flex; gap: 8px; margin-top: 6px; }
+.ui-lv__btn { flex: 1; min-height: 42px; padding: 8px 12px; text-align: center; border: 1px solid var(--ui-line-strong); border-radius: 8px; background: transparent; color: var(--ui-text); font: inherit; font-weight: 700; cursor: pointer; }
+.ui-lv__btn.is-go { background: var(--ui-text); border-color: var(--ui-text); color: var(--ui-bg-solid); }
+.ui-lv__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-lv__btn:focus-visible, .ui-lv__stop:focus-visible { outline: 2px solid #e9a13b; outline-offset: 2px; }
+.ui-lv__stop { align-self: center; margin-top: 2px; padding: 4px 10px; border: 0; background: none; color: #f87171; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.ui-lv-panel { display: flex; flex-direction: column; gap: 6px; }
+.ui-lv-panel .ui-btn { align-self: flex-start; }
+.ui-lv-panel .is-gain { color: #4ade80; }
+.ui-lv-panel .is-loss { color: #f87171; }
+.ui-lv__stop-panel { margin-top: 6px; border-color: #f87171; color: #f87171; }
+.ui-lv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--ui-line-strong); border-radius: 8px; background: var(--ui-bg-soft); color: var(--ui-text); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.ui-lv-chip[hidden] { display: none; }

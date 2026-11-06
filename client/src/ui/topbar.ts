@@ -12,6 +12,7 @@ import { focusPermission, nextPermissionAgent, permissionAgents } from './permis
 import { UsageCards } from './usage';
 import { VersionChip } from './version';
 import { wordmark } from './widgets';
+import { chipView } from './live-model';
 import { PortfolioBar } from './portfolio';
 import { tr } from '../../../shared/i18n';
 
@@ -41,6 +42,9 @@ export class TopBar implements UiComponent {
   /** Contadores de agentes (escondidos quando a carteira do Bullroom está na barra). */
   private counterWrap: HTMLElement;
   private portfolio: PortfolioBar;
+  private liveChip: HTMLButtonElement;
+  private liveTag: HTMLElement;
+  private liveText: HTMLElement;
   private counters = new Map<keyof Counters, CounterRefs>();
   private shellsBtn: HTMLButtonElement;
   /** Próximo agente do botão de shells (cliques seguidos passam por todos, do que espera há mais tempo). */
@@ -74,6 +78,9 @@ export class TopBar implements UiComponent {
 
     const counterWrap = h('div', { class: 'ui-counters', role: 'group', attrs: { 'aria-label': tr('Resumo do escritório') } });
     this.counterWrap = counterWrap;
+    this.liveTag = h('span', { class: 'ui-lv__tag' });
+    this.liveText = h('span', {});
+    this.liveChip = h('button', { class: 'ui-lv-chip', type: 'button', hidden: true, attrs: { 'aria-label': tr('Modo real') }, on: { click: () => ctx.toggleLive() } }, this.liveTag, this.liveText);
     this.portfolio = new PortfolioBar(() => ctx.toggleMarkets(), () => ctx.toggleSpreads(), () => ctx.toggleRobots());
     for (const c of COUNTERS) {
       const value = h('span', { class: 'ui-counter__value', text: '0' });
@@ -160,6 +167,7 @@ export class TopBar implements UiComponent {
       ),
       counterWrap,
       this.portfolio.el,
+      this.liveChip,
       this.usage.el,
       h('div', { class: 'ui-topbar__right' }, viewGroup, panelGroup),
     );
@@ -202,6 +210,8 @@ export class TopBar implements UiComponent {
       trading
         ? snap?.portfolio?.simulated
           ? tr('Robôs simulados no navegador (?mock=trading)')
+          : store.coreState?.live?.armed
+          ? tr('Dados públicos do núcleo do OpenSpread, com o modo real armado')
           : tr('Dados públicos do núcleo do OpenSpread (só leitura)')
         : conn === 'mock'
         ? tr('Dados simulados no navegador (?mock=1)')
@@ -237,7 +247,14 @@ export class TopBar implements UiComponent {
 
     this.usage.render();
     // Bullroom: com carteira no snapshot, ela toma o lugar dos contadores de agentes e do uso das contas.
-    this.portfolio.render(snap?.portfolio);
+    this.portfolio.render(snap?.portfolio, this.ctx.store.coreState?.live);
+    const chip = chipView(this.ctx.store.coreState?.live);
+    setHidden(this.liveChip, !chip);
+    if (chip) {
+      setText(this.liveTag, chip.tag);
+      this.liveTag.className = `ui-lv__tag is-${chip.tone}`;
+      setText(this.liveText, chip.text);
+    }
     setHidden(this.counterWrap, !!snap?.portfolio);
     if (snap?.portfolio) setHidden(this.usage.el, true);
     this.version.render();

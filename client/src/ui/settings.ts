@@ -271,6 +271,27 @@ export class SettingsPopover implements UiComponent {
         h(
           'div',
           { class: 'ui-set__text' },
+          h('span', { class: 'ui-set__label', text: tr('Modo real') }),
+          h('span', { class: 'ui-set__hint', text: tr('Ordens reais, uma por uma, com a sua aprovação. Vem desligado.') }),
+        ),
+        h('button', {
+          class: 'ui-btn',
+          type: 'button',
+          text: tr('Abrir'),
+          on: {
+            click: () => {
+              this.hide();
+              ctx.toggleLive(true);
+            },
+          },
+        }),
+      ),
+      h(
+        'div',
+        { class: 'ui-set' },
+        h(
+          'div',
+          { class: 'ui-set__text' },
           h('span', { class: 'ui-set__label', text: tr('Análises') }),
           h('span', { class: 'ui-set__hint', text: tr('O que o seu Claude ou Codex registrou, com o acerto medido e o método à vista.') }),
         ),

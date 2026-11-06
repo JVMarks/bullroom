@@ -12,6 +12,7 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- **Modo real (`?source=core`).** Vem desligado. Armado, cada ordem aparece em tela cheia, com o que será enviado e o prazo de 20 s, e só sai com a sua aprovação pelo Windows Hello. Selo `REAL` ou `TESTE` no topo. Se uma perna falhar, tudo para e a exposição fica na tela até você resolver. Painel "Modo real" (Configurações › Mercados): o dia, os limites e a parada geral.
 - **Painel Análises (`?source=core`).** Configurações › Mercados › Análises: o que o seu Claude ou Codex registrou pelo MCP do
   OpenSpread, com o resultado medido pelo núcleo. Até 30 análises resolvidas, o número grande é a amostra, sem percentual; depois
   aparecem o acerto e o gráfico de calibração. Acertos, erros e análises sem dados têm o mesmo destaque. É um registro do próprio

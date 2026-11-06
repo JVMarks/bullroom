@@ -1,5 +1,7 @@
 // Bullroom: carteira dos robôs na barra do topo (PL total, robôs, em operação, mini-gráfico e o selo SIMULATED).
 // Toma o lugar dos contadores de agentes quando o snapshot traz `portfolio`.
+import type { LiveBrief } from '../../../shared/core/types';
+import { dataBadge } from './live-model';
 import type { PortfolioInfo } from '../../../shared/trading/types';
 import { formatValue, pnlTone } from '../../../shared/trading/rules';
 import { intlLocale, tr } from '../../../shared/i18n';
@@ -82,7 +84,7 @@ export class PortfolioBar {
     this.el = h('div', { class: 'ui-portfolio', role: 'status', attrs: { 'aria-live': 'polite' }, hidden: true }, this.total, this.rest, this.canvas, this.badge, this.paper);
   }
 
-  render(p: PortfolioInfo | undefined): void {
+  render(p: PortfolioInfo | undefined, live?: LiveBrief): void {
     setHidden(this.el, !p);
     if (!p) return;
     const locale = intlLocale();
@@ -90,7 +92,7 @@ export class PortfolioBar {
     setText(this.total, total);
     this.total.style.color = TONE_COLOR[pnlTone(p.totalPnlUsd)];
     setText(this.rest, rest.join(' · '));
-    setText(this.badge, p.simulated ? 'SIMULATED' : 'LIVE · READ-ONLY');
+    setText(this.badge, dataBadge(!!p.simulated, live));
     this.badge.classList.toggle('is-live', !p.simulated);
     const about = p.simulated ? tr('Dados simulados: nenhuma corretora, chave ou dinheiro real') : tr('Dados públicos ao vivo, só leitura: nenhuma chave, nenhuma ordem');
     setTitle(this.badge, this.clickable ? tr('{0}. Clique para ver corretoras e pares.', [about]) : about);
