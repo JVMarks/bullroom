@@ -778,6 +778,7 @@ const copy = (c: CoreConfig): CoreConfig => ({
   wallets: (c.wallets ?? []).map((w) => ({ ...w })),
   ...(c.events ? { events: c.events.map((e) => ({ ...e, ...(e.pairs ? { pairs: [...e.pairs] } : {}) })) } : {}),
   ...(c.radar ? { radar: { feeds: [...c.radar.feeds], keywords: [...c.radar.keywords] } } : {}),
+  ...(c.nostr ? { nostr: { enabled: c.nostr.enabled, relays: [...c.nostr.relays] } } : {}),
   ...(c.discovery ? { discovery: { tokens: c.discovery.tokens.map((t) => ({ ...t })), perToken: c.discovery.perToken } } : {}),
   // Sem esta linha, salvar por aqui apagaria o motor de paper do arquivo.
   ...(c.engine ? { engine: engineFor(c.engine, c.pairs) } : {}),

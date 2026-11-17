@@ -33,6 +33,14 @@ describe('motor de paper no config do painel Mercados', () => {
   it('sem motor continua sem motor', () => {
     expect(engineFor(undefined, ['BTC/USDT'])).toBeUndefined();
   });
+
+  it('ligar o Nostr ou trocar um relay conta como mudança', () => {
+    const nostr = { enabled: true, relays: ['wss://relay.damus.io'] };
+    expect(sameConfig({ ...base, nostr }, { ...base, nostr: { ...nostr, relays: [...nostr.relays] } })).toBe(true);
+    expect(sameConfig({ ...base, nostr }, base)).toBe(false);
+    expect(sameConfig({ ...base, nostr }, { ...base, nostr: { ...nostr, enabled: false } })).toBe(false);
+    expect(sameConfig({ ...base, nostr }, { ...base, nostr: { ...nostr, relays: ['wss://nos.lol'] } })).toBe(false);
+  });
 });
 
 describe('painel Mercados: regras', () => {

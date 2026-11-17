@@ -144,6 +144,7 @@ export function sameConfig(a: CoreConfig, b: CoreConfig): boolean {
   const wallets = (c: CoreConfig) => (c.wallets ?? []).map((w) => `${w.chain}:${w.address}`);
   const discovery = (c: CoreConfig) => (c.discovery ? [`per:${c.discovery.perToken}`, ...c.discovery.tokens.map((t) => `${t.chain}:${t.address}`)] : []);
   const events = (c: CoreConfig) => (c.events ?? []).map((e) => [e.title, e.at, e.impact, ...(e.pairs ?? [])].join('|'));
+  const nostr = (c: CoreConfig) => (c.nostr ? [String(c.nostr.enabled), ...c.nostr.relays] : []);
   const radar = (c: CoreConfig) => (c.radar ? [...c.radar.feeds, '#', ...c.radar.keywords] : []);
   return (
     JSON.stringify(a.engine ?? null) === JSON.stringify(b.engine ?? null) &&
@@ -155,7 +156,8 @@ export function sameConfig(a: CoreConfig, b: CoreConfig): boolean {
     eq(wallets(a), wallets(b)) &&
     eq(discovery(a), discovery(b)) &&
     eq(events(a), events(b)) &&
-    eq(radar(a), radar(b))
+    eq(radar(a), radar(b)) &&
+    eq(nostr(a), nostr(b))
   );
 }
 
