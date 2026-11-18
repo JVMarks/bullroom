@@ -1,6 +1,6 @@
 // Corretoras e pares do núcleo local do OpenSpread: GET /v1/config, POST /v1/check (confere sem gravar) e
 // PUT /v1/config (grava e aplica). O núcleo só aceita estes pedidos vindos do Bullroom local.
-import type { CheckResult, ConfigInfo, CoreConfig, EngineBot, NostrEvent, NostrInfo, NostrThread, UnsignedEvent, ZapInvoice } from '../../../shared/core/types';
+import type { CheckResult, ConfigInfo, CoreConfig, EngineBot, LiveState, NostrEvent, NostrInfo, NostrThread, UnsignedEvent, ZapInvoice } from '../../../shared/core/types';
 import { CORE_BASE } from '../../../shared/core/to-office';
 
 export { CORE_BASE };
@@ -27,7 +27,8 @@ async function call<T>(fetchImpl: FetchLike, path: string, init?: RequestInit): 
   const raw = (body as { details?: unknown } | null)?.details;
   // A trava responde com motivos: o que aconteceu e o que fazer.
   const reasons = (body as { reasons?: Array<{ message?: string; fix?: string }> } | null)?.reasons;
-  const details = Array.isArray(raw) ? raw.map(String) : Array.isArray(reasons) ? reasons.map((x) => [x.message, x.fix].filter(Boolean).join(' ')) : [];
+  const message = (body as { message?: unknown } | null)?.message;
+  const details = Array.isArray(raw) ? raw.map(String) : Array.isArray(reasons) ? reasons.map((x) => [x.message, x.fix].filter(Boolean).join(' ')) : typeof message === 'string' ? [message] : [];
   const kind: CoreFailure = r.status === 422 ? 'invalid' : r.status === 429 ? 'busy' : 'error';
   return { ok: false, kind, details: details.length ? details : [`HTTP ${r.status}`] };
 }
@@ -42,6 +43,33 @@ export interface CoreConfigApi {
 export interface CoreEngineApi {
   start(req: { pair: string; exchanges: [string, string]; capitalUsd?: number }): Promise<CoreReply<EngineBot>>;
   stop(id: string): Promise<CoreReply<EngineBot>>;
+}
+
+/** Modo real. Aprovar e liberar levam a prova da passkey; o núcleo confere. */
+export interface CoreLiveApi {
+  state(): Promise<CoreReply<LiveState>>;
+  approve(id: string, proof: unknown): Promise<CoreReply<unknown>>;
+  reject(id: string): Promise<CoreReply<unknown>>;
+  stop(): Promise<CoreReply<unknown>>;
+  release(proof: unknown): Promise<CoreReply<unknown>>;
+  unwind(index: number): Promise<CoreReply<unknown>>;
+  registrationChallenge(): Promise<CoreReply<{ challenge: string; rpId: string }>>;
+  register(body: unknown): Promise<CoreReply<unknown>>;
+}
+
+export function coreLiveApi(fetchImpl: FetchLike = (url, init) => fetch(url, init)): CoreLiveApi {
+  const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const ticket = (id: string, action: string) => `/v1/live/tickets/${encodeURIComponent(id)}/${action}`;
+  return {
+    state: () => call<LiveState>(fetchImpl, '/v1/live'),
+    approve: (id, proof) => call(fetchImpl, ticket(id, 'approve'), post({ proof })),
+    reject: (id) => call(fetchImpl, ticket(id, 'reject'), post({})),
+    stop: () => call(fetchImpl, '/v1/live/stop', post({})),
+    release: (proof) => call(fetchImpl, '/v1/live/release', post({ proof })),
+    unwind: (index) => call(fetchImpl, '/v1/live/unwind', post({ index })),
+    registrationChallenge: () => call(fetchImpl, '/v1/live/passkey'),
+    register: (body) => call(fetchImpl, '/v1/live/passkey', post(body)),
+  };
 }
 
 export function coreEngineApi(fetchImpl: FetchLike = (url, init) => fetch(url, init)): CoreEngineApi {
