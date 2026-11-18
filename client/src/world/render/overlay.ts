@@ -72,6 +72,17 @@ export function roomPillParts(
 }
 
 /**
+ * Linhas do par na placa estreita: inteiro quando cabe; senão quebrado na barra ("USDT/" e "USDC"), em vez de cortado
+ * ("USDT/U…" não diz qual par é). Sem barra, fica inteiro (o desenho corta). Puro (testável).
+ */
+export function pairLines(name: string, fits: (text: string) => boolean): string[] {
+  if (fits(name)) return [name];
+  const i = name.indexOf('/');
+  if (i <= 0 || i === name.length - 1) return [name];
+  return [name.slice(0, i + 1), name.slice(i + 1)];
+}
+
+/**
  * Força da placa pelo tamanho do PL: |pnl| dividido pelo maior |PL| entre as salas (0 a 1). A sala que mais ganha ou
  * mais perde fica com a cor mais forte ("a que mais perde sangra mais"). Sem PL ou tudo zero = 0. Puro (testável).
  */
@@ -740,11 +751,13 @@ export class Overlay {
   private drawStackedPill(name: string, cx: number, cy: number, maxW: number, accent: string, lit: boolean, pnlText: string, tone: PnlTone, strength = 0): void {
     const { ctx } = this;
     const font = this.measure(ROOM_FONT, name) <= maxW - 14 ? ROOM_FONT : CORE_FONT_SMALL;
-    const text = this.fit(font, name, maxW - 14);
-    const tw = this.measure(font, text);
+    // Nem a fonte menor coube: o par vai em duas linhas, quebrado na barra.
+    const lines = pairLines(name, (t) => this.measure(font, t) <= maxW - 14).map((l) => this.fit(font, l, maxW - 14));
+    const tw = Math.max(...lines.map((l) => this.measure(font, l)));
     const pw = this.measure(LABEL_FONT, pnlText) + 14;
     const w = Math.round(Math.max(tw, pw - 4) + 16);
-    const h = 36;
+    const extra = (lines.length - 1) * 12;
+    const h = 36 + extra;
     const x = Math.round(cx - w / 2);
     const y = Math.round(cy - h - 4);
     ctx.save();
@@ -756,18 +769,18 @@ export class Overlay {
     this.pillBase(x, y, w, h, accent);
     ctx.font = font;
     ctx.fillStyle = '#f3f5fa';
-    ctx.fillText(text, x + 10, y + 10);
+    lines.forEach((l, i) => ctx.fillText(l, x + 10, y + 10 + i * 12));
     const color = PNL_COLORS[tone];
     ctx.fillStyle = this.chipFill(color, strength);
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(x + 8, y + 18, pw - 4, 15, 5);
+    ctx.roundRect(x + 8, y + 18 + extra, pw - 4, 15, 5);
     ctx.fill();
     ctx.stroke();
     ctx.font = LABEL_FONT;
     ctx.fillStyle = this.chipText(color, strength);
-    ctx.fillText(pnlText, x + 13, y + 25.5);
+    ctx.fillText(pnlText, x + 13, y + 25.5 + extra);
     ctx.restore();
     this.place(x, y, w, h);
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentInfo } from '../../../shared/types';
 import type { BotTrading } from '../../../shared/trading/types';
-import { tradingActivityFallback, tradingHeading, tradingRoleLabel, tradingStatusLabel } from './trading-labels';
+import { isBullroomRoom, roomMembersTitle, tradingActivityFallback, tradingHeading, tradingRoleLabel, tradingStatusLabel } from './trading-labels';
 
 const T: BotTrading = { exchange: 'Binance', pair: 'BTC/USDT', strategy: 'Grid', position: 'long', pnlUsd: 0, dailyLossLimitUsd: 5 };
 const bot = (over: Partial<BotTrading> = {}) => ({ trading: { ...T, ...over } }) as AgentInfo;
@@ -49,5 +49,22 @@ describe('rótulos dos modos de trading', () => {
     expect(tradingStatusLabel(common)).toBeNull();
     expect(tradingHeading(common)).toBeNull();
     expect(tradingActivityFallback(common)).toBeNull();
+  });
+});
+
+describe('cartão da sala no Bullroom', () => {
+  it('sala do Bullroom não tem pasta: par, carteiras, máquinas, simulação e simulador', () => {
+    for (const path of ['openspread://BTC/USDT', 'openspread://wallets/solana', 'openspread://machines', 'sim://ETH/USDT']) expect(isBullroomRoom({ path }), path).toBe(true);
+    expect(isBullroomRoom({ path: 'C:/proj', simulation: true })).toBe(true);
+    expect(isBullroomRoom({ path: 'C:/proj' })).toBe(false);
+  });
+  it('título da lista: robôs, corretoras, carteiras, misto ou agentes comuns', () => {
+    const wallet = { wallet: { chain: 'solana' } } as AgentInfo;
+    expect(roomMembersTitle([bot(), bot()])).toBe('Robôs');
+    expect(roomMembersTitle([observer, observer])).toBe('Corretoras');
+    expect(roomMembersTitle([wallet])).toBe('Carteiras');
+    expect(roomMembersTitle([bot(), observer])).toBe('Na sala');
+    expect(roomMembersTitle([common, bot()])).toBeNull();
+    expect(roomMembersTitle([])).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 // Gaveta de detalhes (direita): agente ou sala selecionados. Agente do Codex: selo "Codex", textos dele (onde
 // responder, o terminal, a aprovação no lugar do modo de permissão, sem custo) e a dica dos hooks do Codex.
-import { tradingActivityFallback, tradingHeading, tradingStatusLabel } from './trading-labels';
+import { tradingActivityFallback, tradingHeading, tradingStatusLabel, isBullroomRoom, roomMembersTitle } from './trading-labels';
 import { BotCard } from './bot-card';
 import { MarketsView } from './markets';
 import { RoomWindows, SpreadsView } from './spreads';
@@ -850,6 +850,7 @@ class RoomView {
   private machines = new RoomMachinesView();
   private machinesSec: ReturnType<typeof section>;
   private robotsBtn: HTMLElement;
+  private pathRow: HTMLElement;
 
   constructor(
     private ctx: UiContext,
@@ -870,6 +871,7 @@ class RoomView {
       'ui-icon-btn--sm ui-room-hero__rename',
     );
     this.path = h('span', { class: 'ui-room-hero__path' });
+    this.pathRow = h('span', { class: 'ui-copy-row' }, this.path, copyButton(() => this.last?.path ?? '', tr('Copiar caminho')));
     const centerBtn = h('button', { class: 'ui-btn', type: 'button', title: tr('Levar a câmera até a sala'), on: { click: () => ctx.focusSelection() } });
     centerBtn.innerHTML = ICONS.center;
     centerBtn.append(h('span', { text: tr('Centralizar') }));
@@ -916,7 +918,7 @@ class RoomView {
         'div',
         { class: 'ui-room-hero' },
         this.swatch,
-        h('div', { class: 'ui-hero__text' }, h('div', { class: 'ui-room-hero__title' }, this.name, this.renameBtn), h('span', { class: 'ui-copy-row' }, this.path, copyButton(() => this.last?.path ?? '', tr('Copiar caminho')))),
+        h('div', { class: 'ui-hero__text' }, h('div', { class: 'ui-room-hero__title' }, this.name, this.renameBtn), this.pathRow),
       ),
       this.gone,
       h('div', { class: 'ui-status' }, accsEl, h('span', { class: 'ui-status__actions' }, this.newBtn, centerBtn)),
@@ -962,8 +964,11 @@ class RoomView {
     const r = this.last;
     if (!r) return;
     setText(this.name, r.name);
-    setText(this.path, shortPath(r.path));
-    setTitle(this.path, r.path);
+    // Bullroom: sala de trading não tem pasta nem conta do Claude Code (o caminho seria openspread:// e o chip "C core").
+    const bull = isBullroomRoom(r);
+    setText(this.path, bull ? '' : shortPath(r.path));
+    setTitle(this.path, bull ? '' : r.path);
+    setHidden(this.pathRow, bull);
     try {
       setStyleVar(this.swatch, '--room', roomTheme(r.seed).accent);
     } catch {
@@ -971,7 +976,7 @@ class RoomView {
     }
     setHidden(this.gone, !!live);
     setHidden(this.renameBtn, !live || !canRenameRoom(this.ctx, r.id));
-    setHidden(this.newBtn, !this.pty.enabled);
+    setHidden(this.newBtn, !this.pty.enabled || bull);
 
     setHidden(this.windowsSec.el, !this.windows.render(this.ctx, r.id));
     // sala de máquinas: só os números; sem agentes, tarefas nem atividade (ela não tem gente)
@@ -981,7 +986,8 @@ class RoomView {
 
     const snap = this.ctx.store.snapshot;
     const agents = (snap?.agents ?? []).filter((a) => a.roomId === r.id);
-    this.accs.sync(accountsOf(agents, snap?.accounts ?? []));
+    this.accs.sync(bull ? [] : accountsOf(agents, snap?.accounts ?? []));
+    setText(this.agentsSec.title, (bull && roomMembersTitle(agents)) || tr('Agentes'));
     const ordered = sortByUrgency(agents);
     setText(this.agentsSec.extra, agents.length ? String(agents.length) : '');
     setHidden(this.agentsEmpty, agents.length > 0);

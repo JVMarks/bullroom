@@ -1,7 +1,7 @@
 // Regras puras da camada de texto do mundo (balões e enquadramento).
 import { describe, expect, it } from 'vitest';
 import { overviewFrame } from '../camera';
-import { pnlBadge, pnlIntensity, rationBubbles, roomPillParts, waitBubbleText } from './overlay';
+import { pairLines, pnlBadge, pnlIntensity, rationBubbles, roomPillParts, waitBubbleText } from './overlay';
 import type { AgentInfo } from '../../../../shared/types';
 
 describe('balões', () => {
@@ -93,5 +93,19 @@ describe('placa: intensidade pelo tamanho do PL (a sala que mais perde sangra ma
     expect(pnlIntensity(undefined, 2)).toBe(0);
     expect(pnlIntensity(0, 0)).toBe(0);
     expect(pnlIntensity(1, 0)).toBe(0);
+  });
+});
+
+describe('par na placa estreita', () => {
+  const upTo = (n: number) => (s: string) => s.length <= n;
+  it('inteiro quando cabe; senão quebrado na barra, nunca cortado no meio', () => {
+    expect(pairLines('BTC/USDT', upTo(9))).toEqual(['BTC/USDT']);
+    expect(pairLines('USDT/USDC', upTo(6))).toEqual(['USDT/', 'USDC']);
+    expect(pairLines('FDUSD/USDT', upTo(6))).toEqual(['FDUSD/', 'USDT']);
+  });
+  it('sem barra, ou barra na ponta, fica inteiro', () => {
+    expect(pairLines('Carteiras', upTo(3))).toEqual(['Carteiras']);
+    expect(pairLines('/USDT', upTo(3))).toEqual(['/USDT']);
+    expect(pairLines('USDT/', upTo(3))).toEqual(['USDT/']);
   });
 });

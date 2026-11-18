@@ -1,6 +1,6 @@
 // Bullroom: rótulos da barra lateral e do painel para robôs (simulados) e corretoras observadas (ao vivo).
 // Cada função devolve null para agentes comuns, que ficam com os rótulos do habblaud. Puro (testável).
-import type { AgentInfo } from '../../../shared/types';
+import type { AgentInfo, RoomInfo } from '../../../shared/types';
 import { tr } from '../../../shared/i18n';
 
 type Who = Pick<AgentInfo, 'trading' | 'badge' | 'wallet'>;
@@ -32,6 +32,21 @@ export function tradingStatusLabel(a: Who): string | null {
 /** Título do painel: "Robô" ou "Corretora" (no lugar de "Agente"). */
 export function tradingHeading(a: Who): string | null {
   return a.trading ? tr('Robô') : a.wallet ? tr('Carteira') : a.badge ? tr('Corretora') : null;
+}
+
+/** Sala do Bullroom (par, carteiras, máquinas, simulação ou simulador): não tem pasta nem conta do Claude Code. */
+export function isBullroomRoom(r: Pick<RoomInfo, 'path' | 'trading' | 'machines' | 'simulation'>): boolean {
+  return !!(r.trading || r.machines || r.simulation) || /^(openspread|sim):\/\//.test(r.path);
+}
+
+/** Título da lista de quem está na sala, no lugar de "Agentes". null = sala comum. */
+export function roomMembersTitle(agents: readonly Who[]): string | null {
+  if (!agents.length) return null;
+  if (agents.every((a) => a.trading)) return tr('Robôs');
+  if (agents.every((a) => a.wallet)) return tr('Carteiras');
+  if (agents.every((a) => a.badge && !a.trading && !a.wallet)) return tr('Corretoras');
+  if (agents.every((a) => a.trading || a.wallet || a.badge)) return tr('Na sala');
+  return null;
 }
 
 /** Linha de atividade sem nenhuma operação ainda (no lugar de "Aguardando instruções"). */

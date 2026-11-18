@@ -3794,4 +3794,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Resultado, com as taxas": "Result, after fees",
   "A corretora não informou a taxa em moeda conhecida: esta conta usa a taxa pública. Confira no extrato.": "The exchange did not report the fee in a known currency: this uses the public fee. Check your statement.",
   "Dados públicos do núcleo do OpenSpread, com o modo real armado": "Public data from the OpenSpread core, with real mode armed",
+  // client/src/ui/settings-sound.ts e trading-labels.ts (Bullroom)
+  "Carteiras": "Wallets",
+  "No Bullroom os alertas aparecem só na tela, sem som. Teclado, Elevador e Rodas: o ambiente das salas.": "In Bullroom, alerts show on screen only, with no sound. Keyboard, Elevator and Hangouts: the rooms' ambience.",
+  "No Bullroom, os alertas de spread e de agenda não tocam: aparecem só na tela.": "In Bullroom, spread and calendar alerts don't ring: they show on screen only.",
+  "Sintetizados no navegador e baixinhos: só o ambiente das salas. Com a aba oculta, silêncio.": "Synthesized in the browser and quiet: only the rooms' ambience. With the tab hidden, silence.",
+  "Sons da sala": "Room sounds",
 };

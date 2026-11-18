@@ -12,6 +12,9 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- **Salas de trading sem restos do escritório.** O cartão da sala não mostra mais caminho `openspread://`, botão de copiar
+  nem chip de conta, e a lista se chama Robôs, Corretoras ou Carteiras. Em Sons, as dicas dizem a verdade: no Bullroom os
+  alertas aparecem só na tela. No celular, o par que não cabe na placa quebra na barra ("USDT/" e "USDC") em vez de ser cortado.
 - **Painel Nostr (`?source=core`).** Configurações › Nostr: publique uma análise assinada pela sua extensão Nostr (NIP-07),
   antes do resultado, e responda com o resultado quando ela vencer. O que venceu e ainda não teve o resultado publicado fica em
   destaque, em âmbar, até sair. Antes de assinar, a prévia mostra o texto exato (sem entrada, stop nem alvos) e avisa que é
