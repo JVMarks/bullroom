@@ -27,6 +27,8 @@ npm run dev:client
 Then open `http://localhost:5173/?mock=trading`. Options: `&bots=54` (up to 54), `&speed=10`, `&seed=7`.
 
 Live data: run the OpenSpread core (`npm start` in `OpenSpread/core`) and open `http://localhost:5173/?source=core`.
+Settings then opens the Markets, Robots, Analyses and Nostr panels. Nostr is optional: your browser extension (NIP-07) signs
+each note after a preview of the exact text, and Bullroom never sees your private key.
 Static demo for the website: `npm run build:demo` (builds `dist/demo` with relative paths; works under any path).
 
 ## Principles
