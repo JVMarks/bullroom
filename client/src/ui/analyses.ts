@@ -40,18 +40,30 @@ function calibrationChart(points: CalibrationPoint[]): SVGSVGElement {
   return root;
 }
 
+/** O que o painel Análises precisa saber do painel Nostr. */
+export interface AnalysesNostr {
+  /** Ids publicados; null com o Nostr desligado ou antes da primeira leitura. */
+  publishedIds(): Set<string> | null;
+  refresh(): void;
+  publish(analysisId: string): void;
+}
+
 export class AnalysesView {
   readonly el: HTMLElement;
   private body: HTMLElement;
   private sig = '';
 
-  constructor(private ctx: UiContext) {
+  constructor(
+    private ctx: UiContext,
+    private nostr: AnalysesNostr | null = null,
+  ) {
     this.body = h('div', { class: 'ui-an__body' });
     this.el = h('section', { class: 'ui-mk ui-an', attrs: { 'aria-label': tr('Análises') } }, this.body);
   }
 
   open(): void {
     this.sig = '';
+    this.nostr?.refresh();
     this.render();
   }
 
@@ -75,7 +87,8 @@ export class AnalysesView {
     const stats = statRows(total, locale);
     const points = calibrationPoints(total, minSample);
     const rows = analysisRows(brief.items, state.at, locale);
-    const sig = JSON.stringify([total.submitted, head, stats, points, rows]);
+    const published = this.nostr?.publishedIds() ?? null;
+    const sig = JSON.stringify([total.submitted, head, stats, points, rows, published ? [...published] : null]);
     if (sig === this.sig) return;
     this.sig = sig;
 
@@ -109,6 +122,11 @@ export class AnalysesView {
           h('div', { class: 'ui-rb__head' }, h('b', { text: r.title }), h('span', { class: `ui-an__tag is-${r.tone}`, text: r.tag })),
           h('p', { class: 'ui-an__meta', text: r.meta }),
           h('p', { class: 'ui-an__meta' }, h('span', { text: r.detail }), ...r.plans.flatMap((p) => [h('span', { text: ' · ' }), h('span', { class: `is-${p.tone}`, text: p.text })])),
+          ...(published === null
+            ? []
+            : published.has(r.id)
+              ? [h('span', { class: 'ui-an__tag ui-ns__chip', text: tr('no Nostr') })]
+              : [h('button', { class: 'ui-btn', type: 'button', text: tr('Publicar no Nostr'), on: { click: () => this.nostr?.publish(r.id) } })]),
         ),
       ),
       notice,

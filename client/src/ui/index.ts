@@ -187,6 +187,10 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       drawer.togglePanel('analyses', open);
       applyLayout();
     },
+    toggleNostr(open) {
+      drawer.togglePanel('nostr', open);
+      applyLayout();
+    },
     toggleWorld: () => worldDialog.toggle(topbar.worldBtn),
     openAbout: () => settings.showAbout(topbar.settingsBtn),
     toggleTimelapse() {
@@ -444,6 +448,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
         ctx.toggleAgenda(false);
         ctx.toggleRobots(false);
         ctx.toggleAnalyses(false);
+        ctx.toggleNostr(false);
         e.preventDefault();
       }
       return;

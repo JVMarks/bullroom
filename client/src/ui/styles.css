@@ -12108,3 +12108,28 @@ button.ui-portfolio__total:focus-visible {
 .ui-an__dot { fill: var(--ui-text); stroke: var(--ui-bg-solid); stroke-width: 2; }
 .ui-an__chart .ui-an__n { fill: var(--ui-text); font-weight: 700; }
 .ui-rb__mcp { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c4b5fd; border-radius: 4px; color: #c4b5fd; font-size: 10px; font-weight: 700; vertical-align: 1px; }
+
+/* Bullroom: painel Nostr (conceito B). Roxo do Nostr só no selo e no botão principal; âmbar para o resultado que falta. */
+.ui-ns .ui-btn--accent { background: #c084fc; border-color: #c084fc; color: #1a1022; }
+.ui-ns__key { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.ui-ns__callout { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px dashed var(--ui-line-strong); border-radius: var(--radius-sm); font-size: 12px; color: var(--ui-muted); }
+.ui-ns__callout b { color: var(--ui-text); }
+.ui-ns__warn { border-color: #e9a13b80; background: #e9a13b12; }
+.ui-ns__row { text-align: left; font: inherit; color: inherit; background: transparent; cursor: pointer; }
+.ui-ns__row:focus-visible { outline: 2px solid #c084fc; outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { .ui-ns__row:hover { border-color: var(--ui-line-strong); background: #ffffff06; } }
+.ui-ns__back { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--ui-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.ui-ns__alert { margin: 0; color: #e9a13b; font-size: 12px; font-weight: 700; }
+.ui-ns__pre { margin: 0; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: #0a0d12; border: 1px solid var(--ui-border, #2b3342); border-radius: var(--radius-sm); font: inherit; font-size: 12px; line-height: 1.5; }
+.ui-ns__pr { font-family: ui-monospace, Consolas, monospace; font-size: 11px; max-height: 6.5em; overflow: auto; user-select: all; }
+.ui-ns__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-ns a.ui-btn { text-decoration: none; }
+.ui-ns__reply { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 2px 10px; border-left: 2px solid var(--ui-line-strong); }
+.ui-ns__who { font-size: 11px; color: var(--ui-muted); }
+.ui-ns__text { margin: 0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-ns__zap { color: #facc15; }
+.ui-ns__x { align-self: flex-start; padding: 0 6px; border: 1px solid var(--ui-line-strong); border-radius: 5px; background: none; color: var(--ui-muted); font: inherit; font-size: 11px; cursor: pointer; }
+.ui-ns__x.ui-ns__zap { color: #facc15; border-color: #facc1560; }
+.ui-ns__x:disabled { opacity: .4; cursor: default; }
+.ui-ns__amount.is-on { border-color: #facc15; color: #facc15; }
+.ui-an__tag.ui-ns__chip { align-self: flex-start; background: #c084fc22; color: #c084fc; margin-top: 2px; }

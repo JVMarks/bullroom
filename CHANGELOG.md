@@ -12,6 +12,12 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- **Painel Nostr (`?source=core`).** Configurações › Nostr: publique uma análise assinada pela sua extensão Nostr (NIP-07),
+  antes do resultado, e responda com o resultado quando ela vencer. O que venceu e ainda não teve o resultado publicado fica em
+  destaque, em âmbar, até sair. Antes de assinar, a prévia mostra o texto exato (sem entrada, stop nem alvos) e avisa que é
+  público e permanente. Cada publicada abre a thread: respostas de terceiros aparecem só como texto, e os zaps contam só
+  recibos assinados pela carteira do autor. Zap numa resposta: o núcleo confere a fatura e quem paga é a sua carteira, pelo
+  link `lightning:`. O OpenSpread nunca vê a sua chave privada, e o MCP não publica nada.
 - **Painel Análises (`?source=core`).** Configurações › Mercados › Análises: o que o seu Claude ou Codex registrou pelo MCP do
   OpenSpread, com o resultado medido pelo núcleo. Até 30 análises resolvidas, o número grande é a amostra, sem percentual; depois
   aparecem o acerto e o gráfico de calibração. Acertos, erros e análises sem dados têm o mesmo destaque. É um registro do próprio

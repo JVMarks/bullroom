@@ -1,6 +1,6 @@
 // Corretoras e pares do núcleo local do OpenSpread: GET /v1/config, POST /v1/check (confere sem gravar) e
 // PUT /v1/config (grava e aplica). O núcleo só aceita estes pedidos vindos do Bullroom local.
-import type { CheckResult, ConfigInfo, CoreConfig, EngineBot } from '../../../shared/core/types';
+import type { CheckResult, ConfigInfo, CoreConfig, EngineBot, NostrEvent, NostrInfo, NostrThread, UnsignedEvent, ZapInvoice } from '../../../shared/core/types';
 import { CORE_BASE } from '../../../shared/core/to-office';
 
 export { CORE_BASE };
@@ -58,5 +58,29 @@ export function coreConfigApi(fetchImpl: FetchLike = (url, init) => fetch(url, i
     info: () => call<ConfigInfo>(fetchImpl, '/v1/config'),
     check: (config) => call<CheckResult>(fetchImpl, '/v1/check', json('POST', config)),
     save: (config) => call<ConfigInfo>(fetchImpl, '/v1/config', json('PUT', config)),
+  };
+}
+
+/** Nostr: o núcleo prepara e confere; quem assina é a extensão do navegador. Nada aqui recebe chave privada. */
+export interface CoreNostrApi {
+  info(): Promise<CoreReply<NostrInfo>>;
+  identity(pubkey: string): Promise<CoreReply<{ pubkey: string; npub: string }>>;
+  prepare(analysisId: string, what: 'analysis' | 'result', locale: 'pt-BR' | 'en'): Promise<CoreReply<{ event: UnsignedEvent }>>;
+  publish(event: NostrEvent): Promise<CoreReply<{ eventId: string; note: string }>>;
+  thread(eventId: string): Promise<CoreReply<NostrThread>>;
+  zapPrepare(req: { eventId: string; author: string; sats: number; comment: string }): Promise<CoreReply<{ event: UnsignedEvent }>>;
+  zapInvoice(event: NostrEvent): Promise<CoreReply<ZapInvoice>>;
+}
+
+export function coreNostrApi(fetchImpl: FetchLike = (url, init) => fetch(url, init)): CoreNostrApi {
+  const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return {
+    info: () => call<NostrInfo>(fetchImpl, '/v1/nostr'),
+    identity: (pubkey) => call(fetchImpl, '/v1/nostr/identity', post({ pubkey })),
+    prepare: (analysisId, what, locale) => call(fetchImpl, '/v1/nostr/prepare', post({ analysisId, what, locale })),
+    publish: (event) => call(fetchImpl, '/v1/nostr/publish', post({ event })),
+    thread: (eventId) => call<NostrThread>(fetchImpl, `/v1/nostr/thread/${encodeURIComponent(eventId)}`),
+    zapPrepare: (req) => call(fetchImpl, '/v1/nostr/zap/prepare', post(req)),
+    zapInvoice: (event) => call<ZapInvoice>(fetchImpl, '/v1/nostr/zap/invoice', post({ event })),
   };
 }

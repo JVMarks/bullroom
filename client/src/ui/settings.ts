@@ -292,6 +292,27 @@ export class SettingsPopover implements UiComponent {
         h(
           'div',
           { class: 'ui-set__text' },
+          h('span', { class: 'ui-set__label', text: tr('Nostr') }),
+          h('span', { class: 'ui-set__hint', text: tr('Publique as análises assinadas pela sua extensão, responda com o resultado e receba zaps. Nada sai sem você assinar.') }),
+        ),
+        h('button', {
+          class: 'ui-btn',
+          type: 'button',
+          text: tr('Abrir'),
+          on: {
+            click: () => {
+              this.hide();
+              ctx.toggleNostr(true);
+            },
+          },
+        }),
+      ),
+      h(
+        'div',
+        { class: 'ui-set' },
+        h(
+          'div',
+          { class: 'ui-set__text' },
           h('span', { class: 'ui-set__label', text: tr('Robôs') }),
           h('span', { class: 'ui-set__hint', text: tr('Motor de paper: robôs simulados sobre o livro real, com trava de risco. Nenhuma ordem de verdade.') }),
         ),
