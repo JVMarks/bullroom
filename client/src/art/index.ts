@@ -16,6 +16,7 @@ import {
   type FurnitureSprites,
   type IconName,
   type Pose,
+  type Rect,
   type RoomTheme,
   type Sprite,
   type WallStyle,
@@ -51,6 +52,24 @@ function toCanvas(buf: PixelBuf): HTMLCanvasElement {
 
 function toSprite(s: BufSprite): Sprite {
   return { canvas: toCanvas(s.buf), ax: s.ax, ay: s.ay, rects: s.rects };
+}
+
+/** Caixa dos pixels com alfa > 16 (o mesmo limite de opaqueBounds, em world/render/scene.ts). */
+export function opaqueBox(buf: Pick<PixelBuf, 'data' | 'w' | 'h'>): Rect {
+  let x0 = buf.w;
+  let y0 = buf.h;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < buf.h; y++) {
+    for (let x = 0; x < buf.w; x++) {
+      if (buf.data[(y * buf.w + x) * 4 + 3] <= 16) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  return x1 < 0 ? { x: 0, y: 0, w: buf.w, h: buf.h } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
 /** Cache com limite simples (descarta tudo ao estourar — evita crescer sem fim em sessões longas). */
@@ -105,7 +124,10 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
   const frame = ((Math.floor(req.frame) % n) + n) % n;
   const seated = isSeated(req.pose, req.seated);
   const key = `${keyOf(req.appearance)}|${req.dir}|${req.pose}|${frame}|${req.held ?? 'none'}|${seated ? 1 : 0}|${req.costume ?? 'none'}`;
-  return charCache.get(key, () => toSprite(renderCharacter({ ...req, frame, seated })));
+  return charCache.get(key, () => {
+    const s = renderCharacter({ ...req, frame, seated });
+    return { ...toSprite(s), opaque: opaqueBox(s.buf) };
+  });
 }
 
 export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {

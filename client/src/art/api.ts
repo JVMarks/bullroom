@@ -117,6 +117,8 @@ export interface Sprite {
   ax: number;
   ay: number;
   rects?: Partial<Record<SpriteRectName, Rect>>;
+  /** Caixa dos pixels opacos, calculada antes de virar canvas (ler de volta da GPU é caro). */
+  opaque?: Rect;
 }
 
 /** `front` é desenhado POR CIMA de quem está sentado/dentro (ex.: encosto da cadeira, porta da cabine). */

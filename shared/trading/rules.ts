@@ -13,6 +13,15 @@ export function shouldEject(t: BotTrading): boolean {
   return t.pnlUsd <= -t.dailyLossLimitUsd;
 }
 
+/** Formatadores prontos por idioma e casas: criar um Intl.NumberFormat a cada quadro custava mais que desenhar o número. */
+const formatters = new Map<string, Intl.NumberFormat>();
+function fixed(locale: string, digits: number): Intl.NumberFormat {
+  const key = `${locale}|${digits}`;
+  let f = formatters.get(key);
+  if (!f) formatters.set(key, (f = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })));
+  return f;
+}
+
 const cents = (usd: number): number => Math.round(usd * 100);
 
 /** Tom do balão pelo valor já arredondado em centavos: -0,004 é zero, não perda. */
@@ -24,7 +33,7 @@ export function pnlTone(usd: number): PnlTone {
 /** "+$4,01" (pt-BR), "-$0.39" (en). Sinal sempre; zero sai "+$0,00", nunca "-$0,00". */
 export function formatPnl(usd: number, locale: string): string {
   const c = cents(usd);
-  const n = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(c) / 100);
+  const n = fixed(locale, 2).format(Math.abs(c) / 100);
   return `${c < 0 ? '-' : '+'}$${n}`;
 }
 
@@ -45,6 +54,6 @@ export function formatValue(v: number, unit: ValueUnit | undefined, locale: stri
   const digits = DIGITS[unit];
   const k = 10 ** digits;
   const r = Math.round(v * k);
-  const n = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Math.abs(r) / k);
+  const n = fixed(locale, digits).format(Math.abs(r) / k);
   return `${r < 0 ? '-' : '+'}${n}${SUFFIX[unit]}`;
 }
