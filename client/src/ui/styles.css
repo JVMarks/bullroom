@@ -13027,3 +13027,16 @@ button.ui-portfolio__total:focus-visible {
     inset: -13px -3px;
   }
 }
+
+/* Bullroom: com o paper no topo não sobra lugar para "Buscar ou abrir": fica só a lupa. */
+@media (max-width: 1500px) {
+  .ui-topbar:has(.ui-paper:not([hidden])) .ui-cmdk {
+    flex: none;
+    width: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .ui-topbar:has(.ui-paper:not([hidden])) .ui-cmdk > :not(:first-child) {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CoreOffice, SIMULATION_ROOM_ID } from './to-office';
+import { CoreOffice, engineHistory, SIMULATION_ROOM_ID } from './to-office';
 import type { CoreState, EngineBot, EngineFill, EngineState } from './types';
 
 const NOW = 1_760_000_000_000;
@@ -190,5 +190,17 @@ describe('feed dos robôs', () => {
     const ejected = engine({ bots: [bot({ status: 'ejected' })] });
     expect(off.feed(state(ejected, NOW + 1))).toHaveLength(1);
     expect(off.feed(state(ejected, NOW + 2))).toEqual([]);
+  });
+});
+
+describe('história do robô de paper', () => {
+  const fill = (id: string, at: number, pnlUsd: number, botId = 'bot-1') => ({ id, at, pnlUsd, botId }) as EngineState['fills'][number];
+  it('é refeita pelas operações guardadas, do zero até agora', () => {
+    const h = engineHistory({ id: 'bot-1', startedAt: 100, pnlUsd: 0.24 }, { fills: [fill('b', 300, -0.18), fill('x', 250, 9, 'outro'), fill('a', 200, 0.42)] });
+    expect(h).toEqual([{ at: 100, pnlUsd: 0 }, { at: 200, pnlUsd: 0.42 }, { at: 300, pnlUsd: 0.24 }]);
+  });
+  it('operações antigas que o núcleo já esqueceu entram como o valor que valia antes', () => {
+    const h = engineHistory({ id: 'bot-1', startedAt: 100, pnlUsd: 2 }, { fills: [fill('b', 300, 0.5)] });
+    expect(h).toEqual([{ at: 100, pnlUsd: 0 }, { at: 299, pnlUsd: 1.5 }, { at: 300, pnlUsd: 2 }]);
   });
 });

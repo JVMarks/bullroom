@@ -128,6 +128,27 @@ export function walletBadge(w: WalletState): { value: number; unit: ValueUnit } 
   return r && unit ? { value: r.amount, unit } : undefined;
 }
 
+/**
+ * Resultado do robô desde que ligou, refeito pelas operações que o núcleo ainda guarda: quem abre a página depois vê a
+ * história toda, não só a partir dali. Antes da operação mais antiga guardada, liga o começo (zero) ao valor de então.
+ */
+export function engineHistory(b: Pick<EngineBot, 'id' | 'startedAt' | 'pnlUsd'>, engine: Pick<EngineState, 'fills'>): Array<{ at: number; pnlUsd: number }> {
+  const round = (n: number) => Math.round(n * 1e6) / 1e6;
+  const points: Array<{ at: number; pnlUsd: number }> = [];
+  let pnl = b.pnlUsd;
+  // mais nova primeiro: volta no tempo tirando o resultado de cada uma
+  for (const f of engine.fills) {
+    if (f.botId !== b.id) continue;
+    points.push({ at: f.at, pnlUsd: round(pnl) });
+    pnl -= f.pnlUsd;
+    if (points.length === SERIES_MAX - 2) break;
+  }
+  const oldest = points[points.length - 1];
+  if (oldest && Math.abs(pnl) > 0.005) points.push({ at: Math.max(b.startedAt, oldest.at - 1), pnlUsd: round(pnl) });
+  points.push({ at: b.startedAt, pnlUsd: 0 });
+  return points.reverse();
+}
+
 export class CoreOffice {
   private series = new Map<string, Array<{ at: number; pnlUsd: number }>>();
   /** CPU do núcleo ao longo do tempo (telão da sala de máquinas). */
@@ -301,7 +322,7 @@ export class CoreOffice {
 
   private botAgent(b: EngineBot, engine: EngineState, at: number): AgentInfo {
     const id = engineBotAgentId(b.id);
-    const series = this.botSeries.get(b.id) ?? [];
+    const series = this.botSeries.get(b.id) ?? engineHistory(b, engine);
     if (series[series.length - 1]?.pnlUsd !== b.pnlUsd) series.push({ at, pnlUsd: b.pnlUsd });
     if (series.length > SERIES_MAX) series.splice(0, series.length - SERIES_MAX);
     this.botSeries.set(b.id, series);
