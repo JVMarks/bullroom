@@ -3,6 +3,7 @@
 import { tradingActivityFallback, tradingHeading, tradingStatusLabel, isBullroomRoom, roomMembersTitle } from './trading-labels';
 import { BotCard } from './bot-card';
 import { MarketsView } from './markets';
+import { RouteView } from './route';
 import { RoomWindows, SpreadsView } from './spreads';
 import { RankingView, WalletCard } from './wallet-card';
 import { AnalysesView } from './analyses';
@@ -847,6 +848,9 @@ class RoomView {
   /** Bullroom ao vivo: o melhor spread do par em 5 min, 1 h e 24 h. */
   private windows = new RoomWindows();
   private windowsSec: ReturnType<typeof section>;
+  private route: RouteView;
+  private whySec: ReturnType<typeof section>;
+  private pricesSec: ReturnType<typeof section>;
   private machines = new RoomMachinesView();
   private machinesSec: ReturnType<typeof section>;
   private robotsBtn: HTMLElement;
@@ -905,6 +909,9 @@ class RoomView {
     this.tasks = new KeyedList(tasksList, { key: (t) => t.key, create: createTaskItem, update: (li, t) => updateTaskItem(li, t.task, t.owner) });
 
     this.windowsSec = section(tr('Spread em janelas'), this.windows.boxes);
+    this.route = new RouteView(ctx);
+    this.whySec = section(tr('De onde vem o spread'), this.route.why);
+    this.pricesSec = section(tr('Preços agora'), this.route.prices);
     this.machinesSec = section(tr('Máquinas'), this.machines.el);
     this.robotsBtn = h('button', { class: 'ui-btn', type: 'button', hidden: true, text: tr('Abrir o painel Robôs'), on: { click: () => ctx.toggleRobots(true) } });
     const feedList = h('ol', { class: 'ui-timeline' });
@@ -923,6 +930,8 @@ class RoomView {
       this.gone,
       h('div', { class: 'ui-status' }, accsEl, h('span', { class: 'ui-status__actions' }, this.newBtn, centerBtn)),
       this.newMsg,
+      this.whySec.el,
+      this.pricesSec.el,
       this.windowsSec.el,
       this.machinesSec.el,
       this.robotsBtn,
@@ -979,6 +988,9 @@ class RoomView {
     setHidden(this.newBtn, !this.pty.enabled || bull);
 
     setHidden(this.windowsSec.el, !this.windows.render(this.ctx, r.id));
+    const priced = !!live && this.route.render(r.id);
+    setHidden(this.whySec.el, !priced);
+    setHidden(this.pricesSec.el, !priced);
     // sala de máquinas: só os números; sem agentes, tarefas nem atividade (ela não tem gente)
     const isMachines = this.machines.render(this.ctx, r.id);
     setHidden(this.machinesSec.el, !isMachines);
@@ -992,6 +1004,8 @@ class RoomView {
     setText(this.agentsSec.extra, agents.length ? String(agents.length) : '');
     setHidden(this.agentsEmpty, agents.length > 0);
     this.agents.sync(ordered);
+    // na sala de um par ao vivo, a tabela de preços já lista as corretoras
+    setHidden(this.agentsSec.el, priced);
 
     const tp = aggregateTasks(agents);
     setHidden(this.tasksSec.el, tp.total === 0);

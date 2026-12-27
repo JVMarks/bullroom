@@ -100,6 +100,20 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
 
   const buildingRect = () => ({ x: 0, y: 0, w: sim.building.cols * COL_W * TILE, h: BUILDING_H * TILE });
 
+  /**
+   * Bullroom: na tela estreita, a visão geral enquadra só as salas de trading (copa e banheiros deixariam os robôs com
+   * poucos pixels). Dá para afastar com a pinça e ver o prédio inteiro. null = prédio todo.
+   */
+  const tradingRect = () => {
+    if (camera.viewW > 600) return null;
+    const rects = [...sim.rooms.values()].filter((r) => r.present && !r.ghost && (r.info.trading || r.info.simulation)).map((r) => r.layout.rect);
+    if (!rects.length) return null;
+    const x0 = Math.min(...rects.map((r) => r.x)) * TILE;
+    const x1 = Math.max(...rects.map((r) => r.x + r.w)) * TILE;
+    const b = buildingRect();
+    return { ...b, x: x0, w: x1 - x0 };
+  };
+
   const updateBounds = () => {
     const b = buildingRect();
     camera.bounds = { x: b.x - 7 * TILE, y: b.y - 6 * TILE, w: b.w + 14 * TILE, h: b.h + 18 * TILE };
@@ -109,7 +123,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   };
 
   const overviewTarget = () => {
-    const f = overviewFrame(buildingRect(), camera.viewW, camera.viewH, camera.insets);
+    const f = overviewFrame(tradingRect() ?? buildingRect(), camera.viewW, camera.viewH, camera.insets);
     const fit = Math.max(camera.minZoom, f.zoom);
     const snapped = camera.snapZoom(fit, 'down');
     const zoom = snapped >= fit * 0.82 ? snapped : fit;
@@ -167,7 +181,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     camera.follow = null;
     const r = room.layout.rect;
     const rect = { x: r.x * TILE, y: r.y * TILE - 8, w: r.w * TILE, h: r.h * TILE + 16 };
-    const fit = camera.fitZoom(rect, 40);
+    const fit = camera.fitZoom(rect, camera.viewW > 600 ? 40 : 10);
     const zoom = Math.min(4, Math.max(camera.minZoom, camera.snapZoom(fit, 'down')));
     const c = camera.centerFor(rect.x + rect.w / 2, rect.y + rect.h / 2, zoom);
     camera.animateTo(c.x, c.y, zoom, Date.now(), 420);

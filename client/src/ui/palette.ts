@@ -99,7 +99,7 @@ export class Palette {
 
     const actions = tr('Ações');
     const act = (id: string, label: string, run: () => void, shortcut?: string) => out.push({ id: `act:${id}`, group: actions, label, shortcut, run });
-    act('overview', tr('Ver o prédio inteiro'), () => ctx.camera('overview'), 'O');
+    act('overview', tr('Ver todas as salas'), () => ctx.camera('overview'), 'O');
     act('sidebar', tr('Mostrar ou ocultar o painel lateral'), () => ctx.togglePanel('sidebar'), '[');
     act('feed', tr('Mostrar ou ocultar o feed de atividade'), () => ctx.togglePanel('feed'), ']');
     act('settings', tr('Configurações'), () => ctx.toggleSettings());

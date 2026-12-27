@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentInfo } from '../../../shared/types';
 import type { BotTrading } from '../../../shared/trading/types';
-import { isBullroomRoom, roomMembersTitle, tradingActivityFallback, tradingHeading, tradingRoleLabel, tradingStatusLabel } from './trading-labels';
+import { isBullroomRoom, roomMembersTitle, tradingActivityFallback, tradingHeading, tradingRoleLabel, tradingStatusLabel, tradingValue } from './trading-labels';
 
 const T: BotTrading = { exchange: 'Binance', pair: 'BTC/USDT', strategy: 'Grid', position: 'long', pnlUsd: 0, dailyLossLimitUsd: 5 };
 const bot = (over: Partial<BotTrading> = {}) => ({ trading: { ...T, ...over } }) as AgentInfo;
@@ -29,7 +29,7 @@ describe('rótulos dos modos de trading', () => {
     expect(tradingStatusLabel(bot())).toBe('Operando');
     expect(tradingStatusLabel(bot({ position: 'flat' }))).toBe('Zerado');
     expect(tradingHeading(bot())).toBe('Robô');
-    expect(tradingActivityFallback(bot())).toBe('sem operação ainda');
+    expect(tradingActivityFallback(bot({ position: 'flat' }))).toBe('sem operação ainda');
   });
 
   it('robô ejetado: "ejetado", nunca "offline"', () => {
@@ -66,5 +66,18 @@ describe('cartão da sala no Bullroom', () => {
     expect(roomMembersTitle([bot(), observer])).toBe('Na sala');
     expect(roomMembersTitle([common, bot()])).toBeNull();
     expect(roomMembersTitle([])).toBeNull();
+  });
+});
+
+describe('número e atividade na lista', () => {
+  const bot = (over: object) => ({ trading: { position: 'long', pnlUsd: -0.05, ...over } }) as unknown as Parameters<typeof tradingValue>[0];
+  it('mostra perda com o tom de perda, e nada para agente comum', () => {
+    expect(tradingValue(bot({}))).toMatchObject({ tone: 'loss' });
+    expect(tradingValue({ badge: { value: 0.6, unit: 'bp' } })?.text).toContain('bp');
+    expect(tradingValue({})).toBeNull();
+  });
+  it('robô posicionado não diz que está sem operação', () => {
+    expect(tradingActivityFallback(bot({}))).toBe('posição aberta');
+    expect(tradingActivityFallback(bot({ position: 'flat' }))).toBe('sem operação ainda');
   });
 });

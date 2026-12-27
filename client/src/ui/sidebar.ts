@@ -1,4 +1,5 @@
 // Barra lateral: busca, filtro por conta e a lista de salas -> agentes -> subagentes.
+import { isBullroomRoom } from './trading-labels';
 import type { AccountInfo, AgentInfo } from '../../../shared/types';
 import { roomTheme } from '../art';
 import type { UiComponent, UiContext } from './context';
@@ -262,7 +263,9 @@ export class Sidebar implements UiComponent {
     const present = g.agents.filter((a) => a.status !== 'offline').length;
     setText(r.count, String(present));
     // Bullroom: sala de trading não tem pasta (o caminho seria sim:// ou openspread://) nem "agentes"
-    const tradingRoom = !!g.room.trading;
+    const tradingRoom = isBullroomRoom(g.room);
+    // a sala de máquinas não tem gente: "0" e a cor apagada pareceriam defeito
+    setHidden(r.count, !!g.room.machines);
     const who = tradingRoom ? tr('{0} na sala', [present]) : plural(present, tr('agente'), tr('agentes'));
     setTitle(r.count, who);
     setText(r.path, tradingRoom ? '' : shortPath(g.room.path));
@@ -274,7 +277,7 @@ export class Sidebar implements UiComponent {
     const selected = sel?.type === 'room' && sel.id === g.room.id;
     r.head.classList.toggle('is-selected', selected);
     setAttr(r.head, 'aria-current', selected ? 'true' : null);
-    section.classList.toggle('is-empty', present === 0);
+    section.classList.toggle('is-empty', present === 0 && !g.room.machines);
 
     const t = g.tasks;
     setHidden(r.tasks, t.total === 0);

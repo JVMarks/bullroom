@@ -12,6 +12,11 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- **De onde vem o spread.** Ao vivo, o cartão da sala abre o número da placa na conta inteira: onde comprar e vender, a diferença de
+  preço, as taxas e quanto falta para empatar. Embaixo, os preços de todas as corretoras lado a lado.
+- **O resultado de cada robô na lista.** O mesmo número do balão, também na barra lateral e no cartão da sala.
+- **Celular com mais sala.** A barra do topo cabe numa linha, a visão geral enquadra as salas de trading e os botões ficaram maiores.
+- **Preço com as casas certas.** Na lista, o BTC não é mais cortado e moedas de centavos não mostram mais compra e venda iguais.
 - **Buscar ou abrir (Ctrl+K).** Um botão no topo abre a busca de tudo: salas, robôs, painéis e ações, com atalho para quem está
   melhor e quem está pior agora. Antes, Análises, Nostr, Agenda e outros painéis só abriam por dentro de Configurações.
 - **Como ler a sala.** Na primeira visita, um cartão explica em três linhas o valor sobre a cabeça, quem está operando e o selo de

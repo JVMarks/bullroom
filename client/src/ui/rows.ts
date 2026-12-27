@@ -1,5 +1,5 @@
 // Linha de agente (avatar, nome, conta, papel, status e atividade), usada na barra lateral e na gaveta.
-import { tradingActivityFallback, tradingRoleLabel, tradingStatusLabel } from './trading-labels';
+import { tradingActivityFallback, tradingRoleLabel, tradingStatusLabel, tradingValue } from './trading-labels';
 import type { AccountInfo, AgentInfo } from '../../../shared/types';
 import { createAvatar, updateAvatar, type AvatarSize } from './avatar';
 import { h, setAttr, setHidden, setStyleVar, setText, setTitle, setVariant } from './dom';
@@ -29,6 +29,8 @@ interface RowRefs {
   task: HTMLElement;
   /** Há quanto tempo está ocioso (no lugar do "Principal"). */
   since: HTMLElement;
+  /** Bullroom: PL do robô ou distância da corretora. */
+  value: HTMLElement;
   size: AvatarSize;
 }
 
@@ -43,16 +45,17 @@ export function createAgentRow(agent: AgentInfo, onPick: (id: string) => void, s
   const activity = createActivityLine();
   const task = h('span', { class: 'ui-agent__task', hidden: true });
   const since = h('span', { class: 'ui-agent__since', hidden: true });
+  const value = h('span', { class: 'ui-agent__value', hidden: true });
   const row = h(
     'button',
     { class: 'ui-agent', type: 'button' },
     avatar,
-    h('span', { class: 'ui-agent__main' }, h('span', { class: 'ui-agent__top' }, name, chip, since, role), task, activity),
+    h('span', { class: 'ui-agent__main' }, h('span', { class: 'ui-agent__top' }, name, chip, since, role, value), task, activity),
     dot,
   );
   row.dataset.id = agent.id;
   row.addEventListener('click', () => onPick(row.dataset.id!));
-  refs.set(row, { avatar, name, chip, role, dot, activity, task, since, size });
+  refs.set(row, { avatar, name, chip, role, dot, activity, task, since, value, size });
   return row;
 }
 
@@ -89,7 +92,14 @@ export function updateAgentRow(
   setText(r.since, showIdle ? tr('ocioso {0}', [formatDuration(idleFor)]) : '');
   setTitle(r.since, showIdle ? tr('Ocioso há {0}', [formatDuration(idleFor)]) : '');
   setHidden(r.since, !showIdle);
-  setHidden(r.role, showIdle);
+  const value = tradingValue(agent);
+  setHidden(r.value, !value);
+  if (value) {
+    setText(r.value, value.text);
+    setVariant(r.value, 'is-', value.tone);
+  }
+  // "corretora" em toda linha não dizia nada: ali fica só o número
+  setHidden(r.role, showIdle || (!!value && !agent.trading));
   // Esperando um shell (ou parado num comando longo): ampulheta no ponto e o cronômetro na linha de atividade.
   const wait = shellWaitIn(agent, agents, now);
   const status = wait ? 'shell' : agent.status;
@@ -107,7 +117,7 @@ export function updateAgentRow(
   const doing = wait ? tr('{0}, há {1}', [shellLine(wait, now).label, formatDuration(now - wait.since)]) : agent.activity?.text;
   const tradingRole = tradingRoleLabel(agent);
   if (tradingStatus !== null && tradingRole !== null) {
-    setAttr(row, 'aria-label', `${agent.name}, ${tradingRole}, ${tradingStatus}${doing ? `: ${doing}` : ''}`);
+    setAttr(row, 'aria-label', `${agent.name}, ${tradingRole}, ${value ? `${value.text}, ` : ''}${tradingStatus}${doing ? `: ${doing}` : ''}`);
     return;
   }
   setAttr(

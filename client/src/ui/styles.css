@@ -12191,7 +12191,13 @@ button.ui-portfolio__total:focus-visible {
 .ui-topbar.is-trading .ui-cmdk {
   display: flex;
 }
-.ui-cmdk:hover {
+@media (hover: hover) and (pointer: fine) {
+  .ui-cmdk:hover {
+    background: var(--ui-bg-hover);
+    color: var(--ui-text);
+  }
+}
+.ui-cmdk:active {
   background: var(--ui-bg-hover);
   color: var(--ui-text);
 }
@@ -12396,8 +12402,19 @@ button.ui-portfolio__total:focus-visible {
   }
 }
 @media (max-width: 600px) {
+  /* Uma linha só: visão geral, configurações e ajuda ficam na busca. */
   .ui-topbar.is-trading .ui-topbar__right {
-    margin-left: 0;
+    display: none;
+  }
+  .ui-root:has(.ui-topbar.is-trading) {
+    --top-h: 56px;
+  }
+  .ui-topbar.is-trading {
+    flex-wrap: nowrap;
+  }
+  /* O resultado simulado não cabe ao lado do spread real; ele segue na sala de simulação e na lista. */
+  .ui-topbar.is-trading .ui-paper {
+    display: none;
   }
   .ui-welcome {
     bottom: calc(var(--feed-head) + var(--gap) * 2 + env(safe-area-inset-bottom, 0px));
@@ -12408,5 +12425,135 @@ button.ui-portfolio__total:focus-visible {
   .ui-dialog.ui-pal {
     max-height: 72vh;
     margin-top: 8px;
+  }
+}
+
+/* Bullroom: o número de cada robô ou corretora na lista (o mesmo do balão). */
+.ui-agent__value {
+  flex: none;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ui-agent .ui-role[hidden] + .ui-agent__value {
+  margin-left: auto;
+}
+.ui-agent__value.is-gain {
+  color: #4ade80;
+}
+.ui-agent__value.is-loss {
+  color: #f87171;
+}
+
+/* Bullroom: a conta do spread e os preços, no cartão da sala ao vivo (ui/route.ts). */
+.ui-rt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ui-rt p {
+  margin: 0;
+}
+.ui-rt__path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ui-rt__sum {
+  margin: 0;
+}
+.ui-rt__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+.ui-rt__line dt {
+  color: var(--ui-muted);
+}
+.ui-rt__line dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-rt__line.is-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-line-strong);
+  font-size: 15px;
+  font-weight: 700;
+}
+.ui-rt__line.is-total dt {
+  color: var(--ui-text);
+}
+.ui-rt__line.is-total.is-up dd {
+  color: #4ade80;
+}
+.ui-rt__line.is-total.is-down dd {
+  color: #f87171;
+}
+.ui-rt__note {
+  color: var(--ui-faint);
+  font-size: 11.5px;
+}
+.ui-rt__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ui-rt__table th {
+  padding: 0 0 6px;
+  color: var(--ui-faint);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+.ui-rt__table th:first-child,
+.ui-rt__table td:first-child {
+  text-align: left;
+}
+.ui-rt__table td {
+  height: 32px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  text-align: right;
+}
+.ui-rt__table td.is-used {
+  color: var(--ui-text);
+  font-weight: 700;
+}
+.ui-rt__side {
+  margin-left: 8px;
+  color: var(--ui-faint);
+  font-size: 12px;
+}
+
+/* Bullroom: alvos de toque e resposta ao dedo. O clarão cinza do navegador sai porque estes têm o próprio :active. */
+@media (pointer: coarse) {
+  .ui-topbar.is-trading .ui-cmdk,
+  .ui-topbar.is-trading .ui-btn-sidebar,
+  .ui-drawer__bar .ui-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .ui-rt__table td {
+    height: 44px;
+  }
+  .ui-pal__row,
+  .ui-cmdk {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ui-pal__row:active {
+    background: var(--ui-accent-soft);
+  }
+}
+
+/* Bullroom: telas de 320 a 360 px. O logo sai para a busca caber. */
+@media (max-width: 360px) {
+  .ui-topbar.is-trading .ui-brand {
+    display: none;
   }
 }

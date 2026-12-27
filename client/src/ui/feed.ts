@@ -118,7 +118,9 @@ export class FeedPanel implements UiComponent {
       filtering && this.items.length > 0
         ? tr('Nenhum evento das contas selecionadas.')
         : tradingOffice(this.ctx.store.snapshot)
-          ? tr('As operações aparecem aqui assim que acontecem.')
+          ? this.ctx.store.core
+            ? tr('Alertas de spread e operações simuladas aparecem aqui.')
+            : tr('As operações aparecem aqui assim que acontecem.')
           : tr('Os eventos dos agentes aparecem aqui assim que acontecem.'),
     );
     setHidden(this.filterNote, !filtering);

@@ -57,3 +57,12 @@ export function formatValue(v: number, unit: ValueUnit | undefined, locale: stri
   const n = fixed(locale, digits).format(Math.abs(r) / k);
   return `${r < 0 ? '-' : '+'}${n}${SUFFIX[unit]}`;
 }
+
+/** Casas decimais que fazem diferença: 5 perto de 1 dólar, 2 em preços altos, mais em moedas de centavos. */
+export function priceDigits(price: number): number {
+  const p = Math.abs(price);
+  if (p >= 1000) return 2;
+  if (p >= 10) return 3;
+  if (p >= 0.1 || p === 0) return 5;
+  return Math.min(10, 4 - Math.floor(Math.log10(p)));
+}

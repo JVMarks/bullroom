@@ -1,5 +1,6 @@
 // Núcleo do OpenSpread → escritório do Bullroom (conceito A: cada corretora é um personagem na sala do par).
 // Puro, com uma memória pequena (a série de cada sala). Código sem Node e sem DOM.
+import { priceDigits } from '../trading/rules';
 import type { AgentInfo, FeedItem, Notice, OfficeSnapshot, RoomInfo } from '../types';
 import { hash32 } from '../hash';
 import { intlLocale, tr } from '../i18n';
@@ -178,7 +179,7 @@ export class CoreOffice {
           name,
           look: hash32(q.exchange) % 2 ? 'f' : 'm',
           role: `${name} · ${p.pair}`,
-          title: `bid ${q.bid.toFixed(5)} · ask ${q.ask.toFixed(5)}${q.inverted ? ' (inv.)' : ''}`,
+          title: `bid ${q.bid.toFixed(priceDigits(q.ask))} · ask ${q.ask.toFixed(priceDigits(q.ask))}${q.inverted ? ' (inv.)' : ''}`,
           sessionId: agentId,
           account: 'core',
           status: 'working',
