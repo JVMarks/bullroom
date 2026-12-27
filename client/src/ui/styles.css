@@ -13040,3 +13040,9 @@ button.ui-portfolio__total:focus-visible {
     display: none;
   }
 }
+@media (max-width: 1240px) {
+  .ui-topbar:has(.ui-paper:not([hidden])) .ui-portfolio__rest,
+  .ui-topbar:has(.ui-paper:not([hidden])) .ui-portfolio__spark {
+    display: none;
+  }
+}
