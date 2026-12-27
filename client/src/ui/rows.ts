@@ -1,5 +1,5 @@
 // Linha de agente (avatar, nome, conta, papel, status e atividade), usada na barra lateral e na gaveta.
-import { tradingActivityFallback, tradingRoleLabel, tradingStatusLabel, tradingValue } from './trading-labels';
+import { closedActivityText, tradingActivityFallback, tradingRoleLabel, tradingStatusLabel, tradingValue } from './trading-labels';
 import type { AccountInfo, AgentInfo } from '../../../shared/types';
 import { createAvatar, updateAvatar, type AvatarSize } from './avatar';
 import { h, setAttr, setHidden, setStyleVar, setText, setTitle, setVariant } from './dom';
@@ -108,8 +108,11 @@ export function updateAgentRow(
     setAttr(r.dot, 'aria-label', tradingStatus);
     setTitle(r.dot, tradingStatus);
   }
+  // corretora: o ponto verde já diz "ao vivo"; a linha repetida em todas só gastava altura
+  setHidden(r.activity, !!agent.badge && !agent.trading && !agent.wallet);
+  const closed = agent.trading && !agent.trading.simulated && agent.trading.ejectedAt === undefined ? closedActivityText(agent.activity?.resultUsd) : null;
   if (wait) updateShellActivityLine(r.activity, wait, now);
-  else updateActivityLine(r.activity, agent.activity, tradingActivityFallback(agent) ?? activityFallback(agent));
+  else updateActivityLine(r.activity, closed && agent.activity ? { ...agent.activity, text: closed } : agent.activity, tradingActivityFallback(agent) ?? activityFallback(agent));
   setVariant(row, 'is-', status);
   row.classList.toggle('is-selected', selected);
   setAttr(row, 'aria-current', selected ? 'true' : null);

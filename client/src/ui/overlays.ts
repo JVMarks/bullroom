@@ -1,7 +1,8 @@
 // Camadas de estado: splash de carregamento, escritório vazio e aviso de conexão perdida.
 import { assetUrl } from '../paths';
 import type { UiComponent, UiContext } from './context';
-import { h, prefersReducedMotion, setHidden, setText } from './dom';
+import { copyText, h, prefersReducedMotion, setHidden, setText } from './dom';
+import { formatClock } from './format';
 import { FALLBACK_MARK } from './icons';
 import { emptyOfficeHint } from './provider';
 import { wordmark } from './widgets';
@@ -12,7 +13,7 @@ const DISCONNECTED_BANNER_MS = 8_000;
 
 /** Texto da tela de carregamento. Com o núcleo do OpenSpread (?source=core), diz como ligá-lo. Puro (testável). */
 export function splashText(connection: string, waitedMs: number, core: boolean): string {
-  if (core && (connection === 'closed' || waitedMs > DISCONNECTED_BANNER_MS)) return tr('Núcleo do OpenSpread desligado: rode npm start na pasta core/');
+  if (core && (connection === 'closed' || waitedMs > DISCONNECTED_BANNER_MS)) return tr('O OpenSpread não está rodando neste computador. A sala abre sozinha quando ele responder.');
   if (waitedMs > DISCONNECTED_BANNER_MS) return tr('O servidor do Habblaud não responde. Confira se ele está rodando (npm run dev ou npm start); seguimos tentando.');
   if (connection === 'closed') return tr('Não foi possível conectar ao servidor do Habblaud. Tentando de novo…');
   return tr('Conectando ao escritório…');
@@ -28,19 +29,46 @@ function brandMark(size: number): HTMLElement {
   return mark;
 }
 
+/** Ao vivo sem o núcleo: o que fazer agora, em vez de uma barra de carregamento sem fim. */
+function coreHelp(): HTMLElement {
+  const CMD = 'npm start';
+  const copy = h('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: tr('Copiar') });
+  copy.addEventListener('click', async () => {
+    setText(copy, (await copyText(CMD)) ? tr('Copiado!') : tr('Não foi possível copiar'));
+    setTimeout(() => setText(copy, tr('Copiar')), 1_600);
+  });
+  const p = new URLSearchParams(location.search);
+  p.delete('source');
+  p.set('mock', 'trading');
+  return h(
+    'div',
+    { class: 'ui-splash__help', hidden: true },
+    h('p', { text: tr('Já instalou? Abra um terminal na pasta core do OpenSpread e rode:') }),
+    h('div', { class: 'ui-splash__cmd' }, h('code', { text: CMD }), copy),
+    h(
+      'div',
+      { class: 'ui-splash__links' },
+      h('a', { class: 'ui-btn ui-btn--primary', text: tr('Ver a sala simulada'), attrs: { href: `?${p}` } }),
+      h('a', { class: 'ui-link-btn', text: tr('Primeira vez: como instalar'), attrs: { href: 'https://github.com/JVMarks/OpenSpread#run-it', target: '_blank', rel: 'noopener noreferrer' } }),
+    ),
+  );
+}
+
 export class Splash implements UiComponent {
   readonly el: HTMLElement;
   private text: HTMLElement;
+  private help: HTMLElement;
   private done = false;
   private readonly startedAt = performance.now();
   private tick: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private ctx: UiContext) {
     this.text = h('p', { class: 'ui-splash__text', text: tr('Conectando ao escritório…') });
+    this.help = coreHelp();
     this.el = h(
       'div',
       { class: 'ui-splash', role: 'status', attrs: { 'aria-live': 'polite' } },
-      h('div', { class: 'ui-splash__inner' }, brandMark(64), wordmark('ui-splash__name'), this.text, h('span', { class: 'ui-splash__bar' })),
+      h('div', { class: 'ui-splash__inner' }, brandMark(64), wordmark('ui-splash__name'), this.text, h('span', { class: 'ui-splash__bar' }), this.help),
     );
   }
 
@@ -56,7 +84,10 @@ export class Splash implements UiComponent {
       return;
     }
     const waited = performance.now() - this.startedAt;
-    setText(this.text, splashText(store.connection, waited, store.core));
+    // cada nova tentativa volta a "conectando" por um instante: depois da primeira falha a ajuda fica
+    const failed = store.core && store.connection !== 'open' && (store.coreFailed || waited > DISCONNECTED_BANNER_MS);
+    setText(this.text, splashText(failed ? 'closed' : store.connection, waited, store.core));
+    setHidden(this.help, !failed);
     // Reavalia o texto mesmo sem eventos novos.
     this.tick ??= setTimeout(() => {
       this.tick = null;
@@ -157,6 +188,8 @@ export class ConnectionBanner implements UiComponent {
 
   render(): void {
     const { store } = this.ctx;
+    // Bullroom: sem o núcleo, a sala perde a cor (styles.css): os preços na tela são antigos
+    document.documentElement.classList.toggle('is-core-stale', store.coreStale);
     const conn = store.connection;
     const down = conn === 'connecting' || conn === 'closed';
     if (!down) {
@@ -177,7 +210,9 @@ export class ConnectionBanner implements UiComponent {
     }
     setText(
       this.text,
-      store.snapshot
+      store.core && store.coreState
+        ? tr('O OpenSpread parou de responder. Os preços na tela são das {0}, não de agora. Confira o terminal onde ele roda.', [formatClock(store.coreState.at)])
+        : store.snapshot
         ? tr('Sem conexão com o servidor do Habblaud há algum tempo. O escritório mostra o último estado conhecido.')
         : tr('O servidor do Habblaud não responde. Confira se ele está rodando (npm run dev ou npm start).'),
     );

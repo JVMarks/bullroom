@@ -8,8 +8,8 @@ describe('tela de carregamento', () => {
   });
 
   it('núcleo do OpenSpread desligado: diz como ligar', () => {
-    expect(splashText('closed', 1_000, true)).toBe('Núcleo do OpenSpread desligado: rode npm start na pasta core/');
-    expect(splashText('connecting', 60_000, true)).toBe('Núcleo do OpenSpread desligado: rode npm start na pasta core/');
+    expect(splashText('closed', 1_000, true)).toBe('O OpenSpread não está rodando neste computador. A sala abre sozinha quando ele responder.');
+    expect(splashText('connecting', 60_000, true)).toBe('O OpenSpread não está rodando neste computador. A sala abre sozinha quando ele responder.');
     expect(splashText('connecting', 1_000, true)).toBe('Conectando ao escritório…');
   });
 });

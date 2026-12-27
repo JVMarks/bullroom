@@ -404,5 +404,38 @@ describe('?source=core (OpenSpread core)', () => {
     sources[1].fail();
     expect(notices).toHaveLength(1);
   });
+
+  it('núcleo cai no meio: depois de 8 s a leitura é antiga; quando volta, é de agora', () => {
+    store.connect();
+    sources[0].open();
+    sources[0].fire('state', STATE);
+    expect(store.coreStale).toBe(false);
+    sources[0].fail();
+    vi.advanceTimersByTime(2_000);
+    expect(store.coreStale).toBe(false);
+    for (let i = 1; i < 4; i++) {
+      vi.advanceTimersByTime(5_000);
+      sources[sources.length - 1].fail();
+    }
+    expect(store.coreStale).toBe(true);
+    vi.advanceTimersByTime(5_000);
+    sources[sources.length - 1].open();
+    expect(store.coreStale).toBe(false);
+  });
+
+  it('"Tentar agora" reconecta no núcleo, não no servidor do habblaud', () => {
+    store.connect();
+    expect(store.coreFailed).toBe(false);
+    sources[0].fail();
+    expect(store.coreFailed).toBe(true);
+    store.reconnectNow();
+    expect(urls).toEqual([CORE_STREAM_URL, CORE_STREAM_URL]);
+    sources[1].open();
+    store.reconnectNow();
+    expect(urls).toHaveLength(2);
+    // a tentativa automática que estava marcada não abre um segundo stream
+    vi.advanceTimersByTime(20_000);
+    expect(urls).toHaveLength(2);
+  });
 });
 

@@ -208,7 +208,7 @@ export class SettingsPopover implements UiComponent {
         h(
           'div',
           { class: 'ui-set__text' },
-          h('span', { class: 'ui-set__label', text: tr('Ranking de carteiras') }),
+          h('span', { class: 'ui-set__label', text: ctx.store.core ? tr('Ranking de carteiras') : tr('Placar dos robôs') }),
           h('span', { class: 'ui-set__hint', text: tr('Melhores e piores carteiras on-chain que você acompanha.') }),
         ),
         h('button', {

@@ -388,6 +388,7 @@ export class Overlay {
     items.length = 0;
     const heads = this.renderer.heads;
     const showAll = opts.showNames && zoom >= 0.99;
+    this.pnlFocus = null;
     for (const ch of this.sim.people()) {
       const head = heads.get(ch.id);
       if (!head || !head.visible) continue;
@@ -400,6 +401,7 @@ export class Overlay {
       const visitor = ch === this.sim.visitor;
       const labeled = selected || hovered || ch.mode === 'wait' || showAll || visitor;
       const above = labeled && this.labelAbove(ch);
+      if (selected || (hovered && this.pnlFocus !== sel.agent)) this.pnlFocus = ch.id;
       // Bullroom: o balão de PL fica logo acima da cabeça (ou da etiqueta); o de atividade sobe por cima dele
       const pnlLift = (ch.info.trading || ch.info.badge) && zoom >= TINY_ZOOM ? this.drawPnl(ch, head, above, now) : 0;
       const b = this.bubbleFor(ch, head, now, opts, selected, hovered);
@@ -443,6 +445,9 @@ export class Overlay {
     ctx.textBaseline = 'alphabetic';
   }
 
+  /** Selecionado ou sob o mouse neste quadro: sempre com o número, mesmo apertado. */
+  private pnlFocus: string | null = null;
+
   /**
    * Bullroom: desenha o balão de PL acima da cabeça (acima da etiqueta, quando ela vai em cima) e o registra para
    * balões e etiquetas desviarem. Retorna quanto o balão de atividade precisa subir (px de tela).
@@ -466,11 +471,17 @@ export class Overlay {
       extra = h + 2;
       y -= extra;
     }
+    // nem no degrau de cima há lugar: em vez de um número por cima do outro, fica a cor (o cartão e a lista têm o valor)
+    const crowded = extra > 0 && this.overlaps(x, y, w, h) && ch.id !== this.pnlFocus;
     const seen = this.pnlSeen.get(ch.id);
     if (!seen) this.pnlSeen.set(ch.id, { text: badge.text, at: -Infinity });
     else if (seen.text !== badge.text) this.pnlSeen.set(ch.id, { text: badge.text, at: now });
     const flash = Math.max(0, 1 - (now - (this.pnlSeen.get(ch.id)!.at)) / PNL_FLASH_MS);
     const color = PNL_COLORS[badge.tone];
+    if (crowded) {
+      this.drawPnlDot(this.sx(head.x), y + extra + h - 5, badge.tone, color, flash);
+      return 8;
+    }
     ctx.save();
     // na visão geral, quem está em zero recua: o olho vai para quem ganhou ou perdeu
     ctx.globalAlpha = ch.info.status === 'offline' ? 0.75 : small && badge.tone === 'zero' && flash === 0 ? 0.6 : 1;
@@ -494,6 +505,29 @@ export class Overlay {
     this.place(x, y, w, h);
     this.drawTradeResult(ch, x + w, y, now, small);
     return h + 3 + extra;
+  }
+
+  /** Valor sem lugar para o texto: ▲ ganho, ▼ perda, • zero. */
+  private drawPnlDot(x: number, y: number, tone: PnlTone, color: string, flash: number): void {
+    const { ctx } = this;
+    const d = tone === 'loss' ? 1 : -1;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(12, 16, 22, 0.95)';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = color;
+    ctx.beginPath();
+    if (tone === 'zero') ctx.arc(x, y, 2, 0, Math.PI * 2);
+    else {
+      ctx.moveTo(x - 4, y - 3 * d);
+      ctx.lineTo(x + 4, y - 3 * d);
+      ctx.lineTo(x, y + 4 * d);
+      ctx.closePath();
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 8 * flash;
+    ctx.fill();
+    ctx.restore();
   }
 
   /** Resultado da operação que acabou de fechar, subindo ao lado do balão de PL. */
@@ -736,8 +770,9 @@ export class Overlay {
     const extras = 18 + dots.length * 10 + cw + pw;
     // Só vira pílula compacta quando o nome precisou ser cortado (nomes curtos como "app" cabem inteiros).
     const compact = text !== name && text.length < 4;
-    // Bullroom: sala de trading estreita (celular, visão geral): em vez de sumir com o nome, placa de duas linhas
-    if (compact && pnlText) return this.drawStackedPill(name, cx, cy, fullW, accent, lit, pnlText, parts.tone, strength);
+    // Bullroom: sala de trading estreita (celular, visão geral): placa de duas linhas em vez de cortar o par
+    // ("USDC/…" não diz qual das salas é)
+    if (text !== name && pnlText) return this.drawStackedPill(name, cx, cy, fullW, accent, lit, pnlText, parts.tone, strength);
     const tw = compact ? 0 : this.measure(ROOM_FONT, text);
     const w = Math.round(compact ? Math.max(12, 10 + cw + pw + dots.length * 10) : tw + extras);
     const h = 22;

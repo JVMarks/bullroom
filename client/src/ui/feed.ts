@@ -6,12 +6,16 @@ import type { UiComponent, UiContext } from './context';
 import { h, KeyedList, setAttr, setHidden, setText, setTitle } from './dom';
 import { formatClock } from './format';
 import { ICONS } from './icons';
+import { feedMatches, type FeedFilter } from './deals-model';
 import { shellDoneKind, tradingOffice } from './model';
 import { officeIsEmpty } from './overlays';
 import { createAccountChip, updateAccountChip } from './widgets';
-import { tr } from '../../../shared/i18n';
+import { intlLocale, tr } from '../../../shared/i18n';
+import { formatPnl, pnlTone } from '../../../shared/trading/rules';
 
 const VISIBLE = 50;
+/** Nos modos de trading guarda mais, para um filtro raro (perdas) ainda ter o que mostrar. */
+const KEPT_TRADING = 400;
 
 type AgentMeta = Pick<AgentInfo, 'seed' | 'look' | 'kind' | 'account' | 'parts'>;
 
@@ -29,6 +33,9 @@ export class FeedPanel implements UiComponent {
   private toggleBtn: HTMLButtonElement;
   private empty: HTMLElement;
   private filterNote: HTMLElement;
+  /** Bullroom: filtro das operações (só em memória). */
+  private only: FeedFilter = 'all';
+  private chips: HTMLElement;
   /** Aparência/conta dos agentes com eventos guardados (o feed sobrevive à saída do agente). */
   private meta = new Map<string, AgentMeta>();
 
@@ -43,9 +50,30 @@ export class FeedPanel implements UiComponent {
     this.newPill = h('button', { class: 'ui-feed__new', type: 'button', hidden: true, on: { click: () => this.resume() } });
     this.ticker = h('span', { class: 'ui-feed__ticker', attrs: { 'aria-hidden': 'true' } });
     this.filterNote = h('span', { class: 'ui-feed__filter', hidden: true });
+    const chip = (id: FeedFilter, text: string) => {
+      const b = h('button', { class: 'ui-feed__chip', type: 'button', text, attrs: { 'aria-pressed': String(id === 'all') }, on: { click: () => this.setOnly(id) } });
+      b.dataset.only = id;
+      return b;
+    };
+    this.chips = h(
+      'div',
+      { class: 'ui-feed__chips', role: 'group', hidden: true, attrs: { 'aria-label': tr('Filtrar o feed') } },
+      chip('all', tr('Tudo')),
+      chip('closed', tr('Fechadas')),
+      chip('gain', tr('Ganhos')),
+      chip('loss', tr('Perdas')),
+    );
     this.toggleBtn = h('button', { class: 'ui-icon-btn ui-icon-btn--sm', type: 'button', on: { click: () => ctx.togglePanel('feed') } });
     const scroller = h('div', { class: 'ui-feed__scroll' }, this.list, this.empty);
+    // Abrir, fechar ou girar a tela muda a altura: isso não é o usuário rolando, e o fim da lista continua à vista.
+    let height: number | null = null;
+    const follow = () => {
+      height = scroller.clientHeight;
+      if (!this.scrolledUp) scroller.scrollTop = scroller.scrollHeight;
+    };
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(follow).observe(scroller);
     scroller.addEventListener('scroll', () => {
+      if (height !== null && scroller.clientHeight !== height) return follow();
       this.scrolledUp = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 24;
       if (!this.scrolledUp && !this.hovering) this.flushSoon();
     });
@@ -57,13 +85,15 @@ export class FeedPanel implements UiComponent {
         { class: 'ui-feed__head' },
         h('button', { class: 'ui-feed__title', type: 'button', on: { click: () => ctx.togglePanel('feed') } }, h('h2', { text: tr('Atividade') }), this.filterNote, this.ticker),
         this.newPill,
+        this.chips,
         this.toggleBtn,
       ),
       scroller,
     );
     // Pausa a rolagem enquanto o mouse está sobre a lista.
-    scroller.addEventListener('mouseenter', () => (this.hovering = true));
-    scroller.addEventListener('mouseleave', () => {
+    // Só mouse: um toque também gera "mouseenter", e a pausa nunca acabava no celular.
+    scroller.addEventListener('pointerenter', (e) => (this.hovering = e.pointerType === 'mouse'));
+    scroller.addEventListener('pointerleave', () => {
       this.hovering = false;
       this.flushSoon();
     });
@@ -105,7 +135,9 @@ export class FeedPanel implements UiComponent {
     // Filtro por conta da barra lateral: também vale para o feed.
     const hidden = this.ctx.prefs.hiddenAccounts;
     const filtering = hidden.length > 0;
-    const visible = filtering ? this.items.filter((f) => this.visible(f)) : this.items;
+    const visible = this.shown();
+    const trading = tradingOffice(this.ctx.store.snapshot);
+    setHidden(this.chips, !(open && trading && (!this.ctx.store.core || !!this.ctx.store.coreState?.engine)));
     const pending = filtering ? this.pending.filter((f) => this.visible(f)) : this.pending;
     let newCount = 0;
     for (const [account, count] of this.pendingCounts) if (!account || !hidden.includes(account)) newCount += count;
@@ -117,8 +149,10 @@ export class FeedPanel implements UiComponent {
       this.empty,
       filtering && this.items.length > 0
         ? tr('Nenhum evento das contas selecionadas.')
-        : tradingOffice(this.ctx.store.snapshot)
-          ? this.ctx.store.core
+        : trading
+          ? this.only !== 'all' && this.items.length
+            ? tr('Nenhuma operação deste tipo ainda.')
+            : this.ctx.store.core
             ? tr('Alertas de spread e operações simuladas aparecem aqui.')
             : tr('As operações aparecem aqui assim que acontecem.')
           : tr('Os eventos dos agentes aparecem aqui assim que acontecem.'),
@@ -145,6 +179,19 @@ export class FeedPanel implements UiComponent {
   /** Conta do evento: a do próprio item (servidor novo) ou a do agente, se já apareceu. */
   private accountOf(f: FeedItem): string | undefined {
     return f.account ?? this.meta.get(f.agentId)?.account ?? this.ctx.agent(f.agentId)?.account;
+  }
+
+  /** O que a lista mostra agora: filtro de contas e, no Bullroom, o das operações. */
+  private shown(): FeedItem[] {
+    const accounts = this.ctx.prefs.hiddenAccounts.length > 0;
+    if (!accounts && this.only === 'all') return this.items.slice(-VISIBLE);
+    return this.items.filter((f) => (!accounts || this.visible(f)) && feedMatches(f.activity, this.only)).slice(-VISIBLE);
+  }
+
+  private setOnly(only: FeedFilter): void {
+    this.only = only;
+    for (const b of this.chips.children as unknown as HTMLElement[]) setAttr(b, 'aria-pressed', String(b.dataset.only === only));
+    this.resume();
   }
 
   private visible(f: FeedItem): boolean {
@@ -175,9 +222,9 @@ export class FeedPanel implements UiComponent {
     for (const f of this.pending) if (!known.has(f.id)) this.items.push(f);
     this.pending = [];
     this.pendingCounts.clear();
-    this.items = this.items.slice(-VISIBLE);
+    this.items = this.items.slice(tradingOffice(this.ctx.store.snapshot) ? -KEPT_TRADING : -VISIBLE);
     this.pruneMeta();
-    this.rows.sync(this.ctx.prefs.hiddenAccounts.length ? this.items.filter((f) => this.visible(f)) : this.items);
+    this.rows.sync(this.shown());
     const scroller = this.list.parentElement!;
     requestAnimationFrame(() => {
       scroller.scrollTop = scroller.scrollHeight;
@@ -209,6 +256,7 @@ export class FeedPanel implements UiComponent {
       h('span', { class: 'ui-feed__room' }),
       h('span', { class: 'ui-feed__icon', attrs: { 'aria-hidden': 'true' } }),
       h('span', { class: 'ui-feed__text' }),
+      h('span', { class: 'ui-feed__result', hidden: true }),
     );
     btn.addEventListener('click', () => {
       if (this.ctx.agent(f.agentId)) this.ctx.select({ type: 'agent', id: f.agentId }, { focus: true });
@@ -219,7 +267,7 @@ export class FeedPanel implements UiComponent {
 
   private updateRow(li: HTMLElement, f: FeedItem): void {
     const btn = li.firstElementChild as HTMLElement;
-    const [time, avatar, who, chip, room, icon, text] = btn.children as unknown as HTMLElement[];
+    const [time, avatar, who, chip, room, icon, text, result] = btn.children as unknown as HTMLElement[];
     const m = this.meta.get(f.agentId);
     setText(time, formatClock(f.activity.at));
     setAttr(time, 'datetime', new Date(f.activity.at).toISOString());
@@ -236,6 +284,13 @@ export class FeedPanel implements UiComponent {
     const trading = tradingOffice(this.ctx.store.snapshot);
     const said = trading && f.activity.text.includes(f.roomName);
     setHidden(room, said);
+    // o resultado do motor de paper já vem no texto
+    const value = f.agentId.startsWith('core:') ? undefined : f.activity.resultUsd;
+    setHidden(result, value === undefined);
+    if (value !== undefined) {
+      setText(result, formatPnl(value, intlLocale()));
+      result.className = `ui-feed__result is-${pnlTone(value)}`;
+    }
     li.classList.toggle('is-trading', trading);
     li.classList.toggle('is-pair-said', said);
     li.classList.toggle('is-error', !!f.activity.error);

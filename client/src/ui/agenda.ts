@@ -3,9 +3,10 @@
 // 30 min acende o alarme da sala (shared/core/to-office.ts, agendaAlarm).
 import { intlLocale, tr } from '../../../shared/i18n';
 import type { UiContext } from './context';
+import { emptyAction, openMarketsAt } from './empty';
 import { h } from './dom';
 import { relativeTime } from './format';
-import { feedsLine, groupEvents, radarRows } from './agenda-model';
+import { eventTitle, feedsLine, groupEvents, radarRows, timeLeft } from './agenda-model';
 
 const SEEN_KEY = 'bullroom.radar.seen';
 const IMPACT_LABEL = (): Record<string, string> => ({ high: tr('alto impacto'), medium: tr('médio impacto'), low: tr('baixo impacto') });
@@ -89,6 +90,7 @@ export class AgendaView {
                   e.title,
                   h('span', { class: 'ui-ag__src' }, ' · ', e.url ? link(e.url, e.source) : e.source, e.pairs.length ? ` · ${e.pairs.join(', ')}` : ''),
                 ),
+                h('span', { class: 'ui-ag__left', text: e.left ? tr('em {0}', [e.left]) : '' }),
               ),
             ),
           ),
@@ -107,10 +109,18 @@ export class AgendaView {
             ),
           )
         : [h('p', { class: 'ui-mk__hint', text: tr('Nenhuma manchete nos últimos 7 dias.') })]
-      : [h('p', { class: 'ui-mk__hint', text: tr('Radar desligado: escolha feeds RSS em Mercados › Agenda e radar.') })];
+      : emptyAction(tr('Radar desligado: escolha os sites de notícia que ele lê.'), tr('Escolher feeds'), () => openMarketsAt(this.ctx, 'agenda'));
     const feedErrors = ag.feeds.filter((f) => !f.ok).map((f) => h('p', { class: 'ui-mk__status is-warn', text: tr('Feed fora: {0} ({1})', [f.url, f.error ?? '']) }));
     const line = feedsLine(store.coreState);
+    // núcleo antigo não manda o próximo: cai para o primeiro de alto impacto da janela
+    const next = ag.next ?? ag.events.filter((e) => e.impact === 'high' && e.at > now).sort((a, b) => a.at - b.at)[0];
+    const when = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const hero =
+      next && next.at > now
+        ? [h('div', { class: 'ui-ag__next' }, h('span', { class: 'ui-ag__nextl', text: tr('Próximo de alto impacto') }), h('b', { text: tr('em {0}', [timeLeft(next.at, now)]) }), h('span', { text: eventTitle(next) }), h('span', { class: 'ui-ag__src', text: when.format(next.at) }))]
+        : [];
     this.body.replaceChildren(
+      ...hero,
       h('h3', { class: 'ui-mk__label', text: tr('Próximos 14 dias') }),
       ...events,
       h('p', { class: 'ui-mk__hint', text: tr('Alto impacto a menos de 30 min acende o alarme da sala. FOMC e CPI: datas oficiais do Fed e do BLS; os outros eventos são os seus.') }),

@@ -12,6 +12,16 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- Ao vivo, quando o OpenSpread para de responder, a sala avisa: o selo muda para NOT LIVE, o topo mostra a hora da última leitura, a sala perde a cor e "Tentar agora" reconecta no núcleo. Sem o núcleo ligado, a tela de abertura diz o que rodar, com botão de copiar e atalho para a sala simulada.
+- Agenda com contagem regressiva em cada evento e o próximo de alto impacto em destaque, mesmo além dos 14 dias (precisa do OpenSpread atualizado).
+- Celular: o feed não para mais de acompanhar depois de um toque, "N novas" flutua sobre a lista, os botões dos painéis têm altura de dedo e, deitado, o cartão já mostra o resultado.
+- Sala cheia: valores que ficariam um por cima do outro viram ▲ ou ▼, e o nome do par nunca é cortado na placa.
+- **Operações com começo, meio e fim.** O cartão do robô desenha o PL no tempo, marca cada operação fechada (▲ ganho, ▼ perda) e lista
+  quanto durou e quanto deu. Até 30 operações, o acerto sai como contagem ("3 de 5"), porque percentual com pouca amostra engana.
+- **Placar dos robôs.** Os melhores e os piores lado a lado, com os ejetados que já saíram da sala.
+- **Feed com resultado e filtros.** A operação que fecha mostra o resultado na linha, e dá para ver só as fechadas, os ganhos ou as perdas.
+- **Cartão da corretora.** Ao vivo, mostra quanto ela paga e cobra, a taxa, o papel dela na melhor rota, a idade do preço e as outras salas.
+- **Painéis vazios que ajudam.** Em vez de só dizer onde ir, um botão leva até lá. Nas bolhas, os nomes aparecem inteiros.
 - **De onde vem o spread.** Ao vivo, o cartão da sala abre o número da placa na conta inteira: onde comprar e vender, a diferença de
   preço, as taxas e quanto falta para empatar. Embaixo, os preços de todas as corretoras lado a lado.
 - **O resultado de cada robô na lista.** O mesmo número do balão, também na barra lateral e no cartão da sala.

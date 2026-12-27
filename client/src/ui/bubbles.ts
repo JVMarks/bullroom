@@ -4,7 +4,8 @@
 import { intlLocale, tr } from '../../../shared/i18n';
 import type { UiContext } from './context';
 import { h } from './dom';
-import { bubbleBounds, bubbleColor, bubbleInputs, packBubbles, sizeBasis } from './bubbles-model';
+import { emptyAction, openMarketsAt } from './empty';
+import { bubbleBounds, bubbleColor, bubbleInputs, nameSize, packBubbles, sizeBasis } from './bubbles-model';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] => {
@@ -57,7 +58,11 @@ export class BubblesView {
     if (!force && sig === this.sig) return;
     this.sig = sig;
     if (!bubbles.length) {
-      this.body.replaceChildren(h('p', { class: 'ui-mk__status', text: this.ctx.store.core ? tr('Ao vivo, as bolhas são as carteiras on-chain. Cole endereços em Mercados › Carteiras.') : tr('Nenhum robô em operação ainda.') }));
+      this.body.replaceChildren(
+        ...(this.ctx.store.core
+          ? emptyAction(tr('Ao vivo, as bolhas são as carteiras on-chain que você acompanha.'), tr('Adicionar carteira'), () => openMarketsAt(this.ctx, 'wallets'))
+          : [h('p', { class: 'ui-mk__status', text: tr('Nenhum robô em operação ainda.') })]),
+      );
       return;
     }
     const box = bubbleBounds(bubbles);
@@ -70,7 +75,10 @@ export class BubblesView {
       g.append(title);
       if (b.r >= 18) {
         const name = svg('text', { x: b.x, y: b.r >= 26 ? b.y - 1 : b.y + 4, 'text-anchor': 'middle', class: 'ui-bb__name' });
-        name.textContent = [...b.name].slice(0, Math.max(3, Math.floor(b.r / 5.5))).join('');
+        // nome inteiro, com a letra do tamanho que couber; se nem assim couber, só o número (a dica tem o nome)
+        const px = nameSize(b.name, b.r);
+        name.textContent = px ? b.name : '';
+        name.style.fontSize = `${px}px`;
         g.append(name);
         if (b.r >= 26) {
           const val = svg('text', { x: b.x, y: b.y + 12, 'text-anchor': 'middle', class: 'ui-bb__val' });

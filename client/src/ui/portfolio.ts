@@ -6,6 +6,7 @@ import type { PortfolioInfo } from '../../../shared/trading/types';
 import { formatValue, pnlTone } from '../../../shared/trading/rules';
 import { intlLocale, tr } from '../../../shared/i18n';
 import { h, setHidden, setText, setTitle } from './dom';
+import { formatClock } from './format';
 
 const SPARK_W = 84;
 const SPARK_H = 22;
@@ -84,16 +85,20 @@ export class PortfolioBar {
     this.el = h('div', { class: 'ui-portfolio', role: 'status', attrs: { 'aria-live': 'polite' }, hidden: true }, this.total, this.rest, this.canvas, this.badge, this.paper);
   }
 
-  render(p: PortfolioInfo | undefined, live?: LiveBrief): void {
+  /** `staleAt`: hora da última leitura quando o núcleo parou de responder (nada aqui é "agora"). */
+  render(p: PortfolioInfo | undefined, live?: LiveBrief, staleAt?: number): void {
     setHidden(this.el, !p);
     if (!p) return;
     const locale = intlLocale();
     const [total, ...rest] = portfolioLine(p, locale).split(' · ');
     setText(this.total, total);
     this.total.style.color = TONE_COLOR[pnlTone(p.totalPnlUsd)];
-    setText(this.rest, rest.join(' · '));
-    setText(this.badge, dataBadge(!!p.simulated, live));
-    this.badge.classList.toggle('is-live', !p.simulated);
+    const stale = staleAt !== undefined;
+    setText(this.rest, stale ? tr('leitura das {0}', [formatClock(staleAt)]) : rest.join(' · '));
+    setText(this.badge, dataBadge(!!p.simulated, live, stale));
+    this.badge.classList.toggle('is-live', !p.simulated && !stale);
+    this.badge.classList.toggle('is-stale', stale);
+    this.el.classList.toggle('is-stale', stale);
     const about = p.simulated ? tr('Dados simulados: nenhuma corretora, chave ou dinheiro real') : tr('Dados públicos ao vivo, só leitura: nenhuma chave, nenhuma ordem');
     setTitle(this.badge, this.clickable ? tr('{0}. Clique para ver corretoras e pares.', [about]) : about);
     setTitle(

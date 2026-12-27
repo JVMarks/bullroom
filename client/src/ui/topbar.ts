@@ -259,7 +259,7 @@ export class TopBar implements UiComponent {
 
     this.usage.render();
     // Bullroom: com carteira no snapshot, ela toma o lugar dos contadores de agentes e do uso das contas.
-    this.portfolio.render(snap?.portfolio, this.ctx.store.coreState?.live);
+    this.portfolio.render(snap?.portfolio, this.ctx.store.coreState?.live, this.ctx.store.coreStale ? this.ctx.store.coreState?.at : undefined);
     const chip = chipView(this.ctx.store.coreState?.live);
     setHidden(this.liveChip, !chip);
     if (chip) {

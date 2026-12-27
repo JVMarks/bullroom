@@ -2,11 +2,12 @@
 // Regras de texto do radar (trader-news, docs/referencias.md): manchete é pista, não fato; sem previsão; sem resumo.
 import type { AgendaEvent, AgendaImpact, CoreState, RadarItem } from '../../../shared/core/types';
 import { tr } from '../../../shared/i18n';
+import { formatDuration } from './format';
 
 export interface DayGroup {
   /** "Hoje", "Amanhã" ou a data ("qui., 12 nov."). */
   label: string;
-  events: Array<{ id: string; time: string; title: string; impact: AgendaImpact; source: string; url?: string; pairs: string[]; past: boolean }>;
+  events: Array<{ id: string; time: string; title: string; impact: AgendaImpact; source: string; url?: string; pairs: string[]; past: boolean; left: string }>;
 }
 
 const DAY = 86_400_000;
@@ -29,9 +30,14 @@ export function groupEvents(events: readonly AgendaEvent[], now: number, locale:
     const label = diff === 0 ? tr('Hoje') : diff === 1 ? tr('Amanhã') : diff === -1 ? tr('Ontem') : dayFmt.format(e.at);
     let g = out[out.length - 1];
     if (!g || g.label !== label) out.push((g = { label, events: [] }));
-    g.events.push({ id: e.id, time: timeFmt.format(e.at), title: eventTitle(e), impact: e.impact, source: e.source, ...(e.url ? { url: e.url } : {}), pairs: e.pairs, past: e.at < now });
+    g.events.push({ id: e.id, time: timeFmt.format(e.at), title: eventTitle(e), impact: e.impact, source: e.source, ...(e.url ? { url: e.url } : {}), pairs: e.pairs, past: e.at < now, left: timeLeft(e.at, now) });
   }
   return out;
+}
+
+/** Quanto falta, em minutos inteiros: "45 min", "2 d 4 h". Vazio para o que já passou. */
+export function timeLeft(at: number, now: number): string {
+  return at <= now ? '' : formatDuration(Math.max(60_000, at - now));
 }
 
 /** Nome por extenso das datas oficiais; evento do usuário fica como ele escreveu. */

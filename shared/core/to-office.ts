@@ -341,7 +341,7 @@ export class CoreOffice {
         ...(ejectedAt !== undefined ? { ejectedAt } : {}),
         capitalUsd: b.capitalUsd,
         // Sem preço de BTC garantido no estado: a comparação com segurar BTC fica zerada, e o cartão mostra "—".
-        stats: { trades: b.trades, wins: b.wins, peakPnlUsd: Math.max(0, ...series.map((p) => p.pnlUsd)), maxDrawdownUsd: b.maxDrawdownUsd, series: series.map((p) => ({ ...p })), btcStartUsd: 0, btcNowUsd: 0 },
+        stats: { trades: b.trades, wins: b.wins, deals: engine.fills.filter((f) => f.botId === b.id).map((f) => ({ openedAt: f.at, at: f.at, pnlUsd: f.pnlUsd })).reverse(), peakPnlUsd: Math.max(0, ...series.map((p) => p.pnlUsd)), maxDrawdownUsd: b.maxDrawdownUsd, series: series.map((p) => ({ ...p })), btcStartUsd: 0, btcNowUsd: 0 },
       },
     };
   }
@@ -367,6 +367,7 @@ export class CoreOffice {
         text: tr('Operação simulada em {0}: {1}', [f.pair, paperMoney(f.pnlUsd)]),
         detail: tr('{0} → {1} · cotado {2}, realizado {3}', [exchangeName(f.buyOn), exchangeName(f.sellOn), pct(f.quotedNetPct), pct(f.realizedNetPct)]),
         at: f.at,
+        resultUsd: f.pnlUsd,
       };
       out.push({ id: activity.id, agentId: engineBotAgentId(f.botId), roomId: SIMULATION_ROOM_ID, agentName: name(f.pair), roomName: room, activity });
     }

@@ -24,7 +24,8 @@ export function overviewFrame(
   viewH: number,
   insets: { top: number; right: number; bottom: number; left: number },
 ): { zoom: number; cx: number; cy: number; dy: number } {
-  const m = OVERVIEW_MARGIN;
+  // tela baixa (celular deitado): a placa de duas linhas da sala precisa caber abaixo do topo
+  const m = viewH <= 480 ? { ...OVERVIEW_MARGIN, top: OVERVIEW_MARGIN.top + 16 } : OVERVIEW_MARGIN;
   const r = { x: building.x - TILE / 2, y: building.y - 1.5 * TILE, w: building.w + TILE, h: building.h + 3.5 * TILE };
   const freeW = Math.max(80, viewW - insets.left - insets.right - 2 * m.side);
   const freeH = Math.max(80, viewH - insets.top - insets.bottom - m.top - m.bottom);

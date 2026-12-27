@@ -93,7 +93,8 @@ export class Palette {
     panel('robots', tr('Robôs'), tr('Ligar robôs simulados sobre o livro real'), () => ctx.toggleRobots(true), true);
     panel('analyses', tr('Análises'), tr('O que a IA registrou, com o acerto medido'), () => ctx.toggleAnalyses(true), true);
     panel('agenda', tr('Agenda e radar'), tr('Eventos com impacto e manchetes'), () => ctx.toggleAgenda(true), true);
-    panel('ranking', tr('Ranking de carteiras'), tr('Melhores e piores carteiras on-chain'), () => ctx.toggleRanking(true), true);
+    if (live) panel('ranking', tr('Ranking de carteiras'), tr('Melhores e piores carteiras on-chain'), () => ctx.toggleRanking(true), true);
+    else panel('ranking', tr('Placar dos robôs'), tr('Melhores e piores, com os ejetados'), () => ctx.toggleRanking(true));
     panel('nostr', 'Nostr', tr('Publicar análises assinadas e receber zaps'), () => ctx.toggleNostr(true), true);
     panel('live', tr('Modo real'), tr('Ordens reais, limites e parada geral'), () => ctx.toggleLive(true), true);
 

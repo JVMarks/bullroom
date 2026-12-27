@@ -106,8 +106,9 @@ export function chipView(b: LiveBrief | undefined): ChipView | null {
 }
 
 /** O selo de dados do topo. Com o modo real armado, "só leitura" seria falso. */
-export function dataBadge(simulated: boolean, b: LiveBrief | undefined): string {
+export function dataBadge(simulated: boolean, b: LiveBrief | undefined, stale = false): string {
   if (simulated) return 'SIMULATED';
+  if (stale) return 'NOT LIVE';
   return b?.armed ? 'LIVE' : 'LIVE · READ-ONLY';
 }
 

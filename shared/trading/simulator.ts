@@ -12,7 +12,7 @@ import { hash32, mulberry32 } from '../hash';
 import { pickName } from '../names';
 import { intlLocale, tr } from '../i18n';
 import { botStatus, formatPnl, shouldEject } from './rules';
-import type { BotStats, BotTrading, PortfolioInfo, RoomTrading } from './types';
+import type { BotStats, BotTrading, GoneBot, PortfolioInfo, RoomTrading } from './types';
 
 export const ROOM_MAX_BOTS = 6;
 const MAX_BOTS = 54;
@@ -21,6 +21,8 @@ const DEFAULT_TICK_MS = 20_000;
 const OFFLINE_GRACE_MS = 20_000;
 const SERIES_MAX = 360;
 const RECENT_MAX = 30;
+/** Operações fechadas guardadas por robô (gráfico e lista do cartão). */
+const DEALS_MAX = 40;
 /** Passos atrasados processados de uma vez (aba suspensa): o resto é descartado. */
 const MAX_CATCH_UP = 50;
 const DAILY_LOSS_LIMIT_USD = 5;
@@ -52,6 +54,9 @@ interface SimBot {
   stats: BotStats;
   /** PL na abertura da posição atual (vitória = fechar acima dele). */
   entryPnl: number;
+  /** Quando a posição atual abriu e com quanto (a saída é do mesmo tamanho da entrada). */
+  entryAt: number;
+  amount: number;
   removeAt?: number;
 }
 
@@ -71,6 +76,7 @@ export class TradingSimulator {
   /** PL final dos ejetados que já saíram do snapshot (continua na carteira). */
   private gonePnl = 0;
   private ejectedCount = 0;
+  private gone: GoneBot[] = [];
   private series: PortfolioInfo['series'] = [];
   private pendingFeed: FeedItem[] = [];
   private rev = 0;
@@ -135,7 +141,7 @@ export class TradingSimulator {
         seed: hash32(id),
         trading,
       };
-      this.bots.set(id, { info, trading, stats, entryPnl: 0 });
+      this.bots.set(id, { info, trading, stats, entryPnl: 0, entryAt: now, amount: 0 });
     }
     this.series.push({ at: now, pnlUsd: 0 });
   }
@@ -160,6 +166,7 @@ export class TradingSimulator {
       if (b.removeAt !== undefined && now >= b.removeAt) {
         this.gonePnl += b.trading.pnlUsd;
         this.roomGone.set(b.info.roomId, (this.roomGone.get(b.info.roomId) ?? 0) + b.trading.pnlUsd);
+        this.gone = [...this.gone, { id, name: b.info.name, pair: b.trading.pair, pnlUsd: b.trading.pnlUsd, trades: b.stats.trades, wins: b.stats.wins }];
         this.bots.delete(id);
         this.dirty = true;
       }
@@ -175,6 +182,7 @@ export class TradingSimulator {
   snapshot(now = Date.now()): OfficeSnapshot {
     const agents = [...this.bots.values()].map((b) => {
       const stats: BotStats = { ...b.stats, series: b.stats.series.map((p) => ({ ...p })) };
+      if (b.trading.position !== 'flat' && b.trading.ejectedAt === undefined) stats.open = { at: b.entryAt, pnlUsd: b.entryPnl };
       const info: AgentInfo = { ...b.info, recent: b.info.recent.slice(), tasks: [], stats: { ...b.info.stats }, trading: { ...b.trading, stats } };
       if (b.info.activity) info.activity = { ...b.info.activity };
       return info;
@@ -185,6 +193,7 @@ export class TradingSimulator {
       bots: agents.length,
       trading: agents.filter((a) => a.status === 'working').length,
       ejected: this.ejectedCount,
+      ...(this.gone.length ? { gone: this.gone } : {}),
       series: this.series.map((p) => ({ ...p })),
     };
     return {
@@ -209,25 +218,34 @@ export class TradingSimulator {
         const size = STABLE.has(t.pair) ? 0.05 : 0.6;
         t.pnlUsd = Math.round((t.pnlUsd + (this.rng() * 2 - 1) * size) * 100) / 100;
       }
+      const held = t.position;
+      const result = Math.round((t.pnlUsd - b.entryPnl) * 100) / 100;
       if (shouldEject(t)) {
         t.ejectedAt = at;
         b.removeAt = at + OFFLINE_GRACE_MS;
         this.ejectedCount++;
-        this.emit(b, at, 'error', '⛔', tr('EJETADO · {0}', [formatPnl(t.pnlUsd, intlLocale())]));
+        this.emit(b, at, 'error', '⛔', tr('EJETADO · {0}', [formatPnl(t.pnlUsd, intlLocale())]), wasOpen ? result : undefined);
       } else if (t.position !== 'flat' && this.rng() < 0.25) {
         const side = t.position === 'long' ? 'sell' : 'buy';
         t.position = 'flat';
-        this.emit(b, at, 'other', side === 'buy' ? '📈' : '📉', this.orderText(side, t));
+        this.emit(b, at, 'other', side === 'buy' ? '📈' : '📉', this.orderText(side, t, b.amount || this.drawAmount()), result);
       } else if (t.position === 'flat' && this.rng() < 0.35) {
         t.position = this.rng() < 0.5 ? 'long' : 'short';
         const side = t.position === 'long' ? 'buy' : 'sell';
-        this.emit(b, at, 'other', side === 'buy' ? '📈' : '📉', this.orderText(side, t));
+        b.amount = this.drawAmount();
+        this.emit(b, at, 'other', side === 'buy' ? '📈' : '📉', this.orderText(side, t, b.amount));
       }
       if (wasOpen && (t.position === 'flat' || t.ejectedAt !== undefined)) {
         b.stats.trades++;
         if (t.pnlUsd > b.entryPnl) b.stats.wins++;
+        // lista nova a cada operação: os snapshots já entregues continuam com a deles
+        const deal = { openedAt: b.entryAt, at, side: held as 'long' | 'short', pnlUsd: result, ...(t.ejectedAt !== undefined ? { ejected: true as const } : {}) };
+        b.stats.deals = [...(b.stats.deals ?? []), deal].slice(-DEALS_MAX);
       }
-      if (!wasOpen && t.position !== 'flat') b.entryPnl = t.pnlUsd;
+      if (!wasOpen && t.position !== 'flat') {
+        b.entryPnl = t.pnlUsd;
+        b.entryAt = at;
+      }
       this.updateStats(b, at);
       const status = botStatus(t);
       if (status !== b.info.status) {
@@ -241,13 +259,16 @@ export class TradingSimulator {
     this.dirty = true;
   }
 
-  private orderText(side: 'buy' | 'sell', t: BotTrading): string {
-    const amount = 50 + Math.floor(this.rng() * 451);
+  private drawAmount(): number {
+    return 50 + Math.floor(this.rng() * 451);
+  }
+
+  private orderText(side: 'buy' | 'sell', t: BotTrading, amount: number): string {
     return side === 'buy' ? tr('COMPRA {0} · {1} · ${2}', [t.pair, t.exchange, amount]) : tr('VENDA {0} · {1} · ${2}', [t.pair, t.exchange, amount]);
   }
 
-  private emit(b: SimBot, at: number, kind: Activity['kind'], icon: string, text: string): void {
-    const activity: Activity = { id: `${b.info.id}:${++this.seq}`, kind, icon, text, at };
+  private emit(b: SimBot, at: number, kind: Activity['kind'], icon: string, text: string, resultUsd?: number): void {
+    const activity: Activity = { id: `${b.info.id}:${++this.seq}`, kind, icon, text, at, ...(resultUsd !== undefined ? { resultUsd } : {}) };
     b.info.activity = activity;
     b.info.recent.push(activity);
     if (b.info.recent.length > RECENT_MAX) b.info.recent.shift();

@@ -12557,3 +12557,410 @@ button.ui-portfolio__total:focus-visible {
     display: none;
   }
 }
+
+/* Bullroom: operações do robô (gráfico do PL com as fechadas marcadas e a lista). */
+.ui-deals {
+  margin: 0 0 12px;
+}
+.ui-deals__fig {
+  margin: 0 0 8px;
+}
+.ui-deals__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: rgba(8, 12, 18, 0.45);
+  touch-action: pan-y;
+}
+.ui-deals__line {
+  fill: none;
+  stroke: #9fb4d8;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.ui-deals__zero {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-dasharray: 3 4;
+}
+.ui-deals__mark {
+  stroke: #12171f;
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+.ui-deals__axis {
+  fill: #a9b2c2;
+  font: 600 9px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: rgba(10, 14, 20, 0.85);
+  stroke-width: 3px;
+}
+.ui-deals__cross {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+.ui-deals__dot {
+  fill: #f3f5fa;
+}
+.ui-deals__read {
+  min-height: 16px;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #9aa3b2;
+  font-variant-numeric: tabular-nums;
+}
+.ui-deals__read.is-reading {
+  color: #e6e9f0;
+}
+.ui-deals__open {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: #c9d1e2;
+  font-variant-numeric: tabular-nums;
+}
+.ui-deals__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ui-deals__head h4 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e6e9f0;
+}
+.ui-deals__count {
+  font-size: 11px;
+  color: #9aa3b2;
+}
+.ui-deals__list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-deals__list li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: #b9c0cc;
+}
+.ui-deals__list time {
+  color: #8f98a8;
+}
+.ui-deals__more {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+/* Bullroom: cartão da corretora ao vivo. */
+.ui-xc__vs {
+  font-size: 12.5px;
+  color: #c9d1e2;
+}
+.ui-xc__more {
+  margin: 14px 0 4px;
+}
+.ui-xc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-xc__list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+/* Bullroom: placar dos robôs simulados. */
+.ui-sb__sum {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #c9d1e2;
+}
+.ui-sb__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-sb__table th {
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  color: #9aa3b2;
+}
+.ui-sb__table td {
+  padding: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ui-sb__table :is(th, td):nth-child(n + 3) {
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-sb__pos {
+  width: 24px;
+  color: #8f98a8;
+}
+.ui-sb__name {
+  font-weight: 700;
+}
+.ui-sb__pair {
+  display: block;
+  font-size: 11px;
+  color: #9aa3b2;
+}
+.ui-sb__win {
+  color: #b9c0cc;
+}
+.ui-sb__pnl {
+  font-weight: 700;
+}
+.ui-sb__more {
+  margin: 8px 0 12px;
+  font-size: 12px;
+}
+.ui-empty__btn {
+  margin-top: 4px;
+  align-self: flex-start;
+}
+
+/* Bullroom: filtros e resultado no feed das operações. */
+.ui-feed__chips {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.ui-feed__chip {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ui-muted);
+}
+.ui-feed__chip[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f3f5fa;
+}
+.ui-feed__result {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ui-feed__result.is-gain {
+  color: #4ade80;
+}
+.ui-feed__result.is-loss {
+  color: #f87171;
+}
+.ui-feed__result.is-zero {
+  color: #a1a9b8;
+}
+.ui-feed__item.is-trading .ui-feed__row {
+  grid-template-columns: 58px 20px 84px minmax(0, 118px) 18px minmax(0, 1fr) auto;
+}
+.ui-feed__item.is-trading.is-pair-said .ui-feed__row {
+  grid-template-columns: 58px 20px 84px 18px minmax(0, 1fr) auto;
+}
+@media (hover: hover) {
+  .ui-feed__chip:hover {
+    color: #f3f5fa;
+  }
+}
+@media (pointer: coarse) {
+  .ui-feed__chip,
+  .ui-bot__tab,
+  .ui-deals__more,
+  .ui-sb__more,
+  .ui-sb__table .ui-link-btn,
+  .ui-xc__list .ui-link-btn {
+    min-height: 40px;
+  }
+  .ui-bot__tab,
+  .ui-feed__chip {
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .ui-feed__item.is-trading .ui-feed__row,
+  .ui-feed__item.is-trading.is-pair-said .ui-feed__row {
+    grid-template-columns: 20px 70px 18px minmax(0, 1fr) auto;
+  }
+  .has-feed .ui-feed__title h2 {
+    font-size: 12px;
+  }
+  .ui-feed__chip {
+    padding: 0 6px;
+  }
+}
+@media (pointer: coarse) {
+  .ui-feed__chip {
+    height: calc(var(--feed-head) - 4px);
+    min-height: 0;
+  }
+}
+
+/* Bullroom: agenda com contagem regressiva. */
+.ui-ag__ev {
+  grid-template-columns: 40px 10px minmax(0, 1fr) auto;
+}
+.ui-ag__left {
+  font-size: 11.5px;
+  color: #c8ceda;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ui-ag__next {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}
+.ui-ag__next b {
+  font-size: 20px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ui-ag__nextl {
+  font-size: 11px;
+  color: #9aa3b2;
+}
+
+/* Bullroom: alvos de toque nos painéis e no cartão; campo com 16px para o iPhone não aproximar a página ao focar. */
+@media (pointer: coarse) {
+  .ui-root:has(.ui-topbar.is-trading) {
+    --feed-head: 48px;
+  }
+  .ui-root:has(.ui-topbar.is-trading) :is(.ui-drawer .ui-btn, .ui-mk__x, .ui-mk__chip--add, .ui-mk__suggestion, .ui-mk__input, .ui-feed__title, .ui-feed__head .ui-icon-btn) {
+    min-height: 44px;
+  }
+  .ui-root:has(.ui-topbar.is-trading) :is(.ui-mk__x, .ui-feed__head .ui-icon-btn) {
+    min-width: 44px;
+  }
+  .ui-mk__input {
+    font-size: 16px;
+  }
+  .ui-feed__item.is-trading .ui-feed__row {
+    height: 40px;
+  }
+  .ui-rt__table .ui-link-btn,
+  .ui-room-link {
+    min-height: 40px;
+  }
+}
+@media (max-width: 600px) {
+  /* Filtros à vista: o título sai e "N novas" flutua sobre a lista, para os quatro filtros e o botão de fechar caberem. */
+  .has-feed .ui-feed__head:has(.ui-feed__chips:not([hidden])) .ui-feed__title {
+    flex: 0 1 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .has-feed .ui-feed__head:has(.ui-feed__chips:not([hidden])) .ui-feed__chips {
+    flex: 1;
+  }
+  .has-feed .ui-feed__head:has(.ui-feed__chips:not([hidden])) .ui-feed__new {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    z-index: 1;
+    height: 32px;
+    padding: 0 14px;
+    white-space: nowrap;
+    background: var(--ui-bg-solid);
+    border: 1px solid var(--ui-line-strong);
+    transform: translateX(-50%);
+  }
+}
+
+/* Bullroom: núcleo fora do ar. O selo deixa de dizer LIVE e a sala perde a cor: nada ali é de agora. */
+.is-core-stale #world {
+  filter: saturate(0.25) brightness(0.8);
+}
+.is-core-stale .ui-status-dot {
+  filter: grayscale(1);
+}
+/* com um cartão aberto, o aviso fica entre os painéis, sem cobrir o título dele */
+@media (min-width: 1101px) {
+  .has-drawer .ui-banner {
+    left: calc((100vw - var(--drawer-w)) / 2);
+  }
+  .has-sidebar.has-drawer .ui-banner {
+    left: calc((100vw + var(--side-w) - var(--drawer-w)) / 2);
+    max-width: calc(100vw - var(--side-w) - var(--drawer-w) - var(--gap) * 4);
+  }
+}
+.ui-portfolio.is-stale .ui-portfolio__total {
+  color: #a1a9b8 !important;
+}
+.ui-portfolio__sim.is-stale {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.55);
+}
+.ui-splash__bar:has(+ .ui-splash__help:not([hidden])) {
+  display: none;
+}
+.ui-splash__help {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: min(360px, 88vw);
+  font-size: 13.5px;
+  text-align: center;
+  color: #c9d1e2;
+}
+.ui-splash__help p {
+  margin: 0;
+}
+.ui-splash__cmd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.3);
+}
+.ui-splash__cmd code {
+  font-size: 14px;
+}
+.ui-splash__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-top: 6px;
+}
+.ui-splash__links .ui-btn {
+  text-decoration: none;
+}
+
+/* Bullroom: celular deitado. O cartão começa pelo resultado; o cabeçalho encolhe e a estratégia (já na linha do cartão) sai. */
+@media (max-height: 480px) {
+  .ui-root:has(.ui-topbar.is-trading) .ui-hero .ui-avatar {
+    zoom: 0.55;
+  }
+  .ui-root:has(.ui-topbar.is-trading) .ui-drawer__body {
+    padding-top: 6px;
+  }
+  .ui-root:has(.ui-topbar.is-trading) .ui-hero__text {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 14px;
+  }
+  .ui-root:has(.ui-topbar.is-trading) .ui-agent-view > .ui-hero__title {
+    display: none;
+  }
+}

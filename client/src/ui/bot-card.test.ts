@@ -59,7 +59,8 @@ describe('cartão do robô (Bullroom)', () => {
     const m = botCardModel(bot(), '5m', NOW, 'pt-BR');
     expect(m.pnl).toBe('+$12,00');
     expect(m.tone).toBe('gain');
-    expect(m.winRate).toBe('75%');
+    expect(m.winRate).toBe('3 de 4');
+    expect(botCardModel(bot({ stats: { ...bot().stats!, trades: 40, wins: 30 } }), '5m', NOW, 'pt-BR').winRate).toBe('75%');
     expect(m.trades).toBe('4');
     expect(m.drawdown).toBe('-$1,20');
     expect(m.change).toBe('+$2,00');
@@ -79,7 +80,7 @@ describe('cartão do robô (Bullroom)', () => {
 
   it('robô sem histórico: zeros, sem NaN', () => {
     const m = botCardModel(bot({ pnlUsd: 0, stats: undefined }), '24h', NOW, 'pt-BR');
-    expect(m).toMatchObject({ pnl: '+$0,00', change: '+$0,00', winRate: '0%', trades: '0', drawdown: '+$0,00', limitUsed: '0%', vsBtc: '+$0,00' });
+    expect(m).toMatchObject({ pnl: '+$0,00', change: '+$0,00', winRate: '—', trades: '0', drawdown: '$0,00', limitUsed: '0%', vsBtc: '+$0,00' });
     expect(JSON.stringify(m)).not.toContain('NaN');
   });
 });

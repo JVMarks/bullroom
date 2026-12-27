@@ -122,3 +122,9 @@ export function bubbleColor(tone: PnlTone, strength: number): string {
   const mixc = (c: number, i: number) => Math.round(base[i] + (c - base[i]) * s);
   return `rgb(${mixc(r, 0)},${mixc(g, 1)},${mixc(b, 2)})`;
 }
+
+/** Letra (em unidades do desenho) para o nome inteiro caber no círculo de raio `r`; 0 = não cabe de forma legível. */
+export function nameSize(name: string, r: number): number {
+  const px = Math.min(10, (r * 1.72) / (Math.max(1, [...name].length) * 0.6));
+  return px < 6 ? 0 : Math.round(px * 10) / 10;
+}

@@ -44,11 +44,11 @@ export function tradingHelpSections(live: boolean): HTMLElement[] {
         item('💰', tr('O valor sobre a cabeça é o PL do dia do robô: verde ganho, vermelho perda.')),
         item('⛔', tr('Ao bater o limite de perda do dia, o robô é ejetado e sai da sala.')),
         item('🏷️', tr('A placa soma o PL dos robôs da sala (os ejetados também) e o telão na parede desenha o histórico.')),
-        item('📰', tr('O feed mostra cada COMPRA, VENDA e EJETADO.')),
+        item('📰', tr('O feed mostra cada COMPRA, VENDA e EJETADO; quando a operação fecha, o resultado sai na mesma linha. Dá para ver só os ganhos ou só as perdas.')),
       ];
 
   const panels = [
-    ...(live ? [] : [h('li', { text: tr('Clique num robô para ver o cartão: PL, acerto, trades, drawdown, limite de perda usado e a comparação com só segurar BTC, em 5 min, 1 h e 24 h.') })]),
+    ...(live ? [] : [h('li', { text: tr('Clique num robô para ver o cartão: PL no tempo com cada operação marcada, acerto, maior queda, limite de perda usado e a comparação com só segurar BTC.') }), h('li', { text: tr('Placar dos robôs (na busca): os melhores e os piores lado a lado, com os ejetados.') })]),
     h('li', {
       text: tr('Mercados (o selo do topo ou Configurações › Mercados): escolher corretoras e pares, conferir quem lista cada par, criar alertas de spread e informar o custo de transferência. Só funciona ao vivo.'),
     }),

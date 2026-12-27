@@ -89,6 +89,8 @@ export interface Activity {
   at: number;
   durationMs?: number;
   error?: boolean;
+  /** Bullroom: resultado em dólar da operação que esta atividade fechou. Ausente = não fechou nada. */
+  resultUsd?: number;
   /** Perguntas completas de um AskUserQuestion (kind 'ask'), para o escritório mostrar as opções. */
   questions?: AskQuestion[];
 }

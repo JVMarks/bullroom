@@ -7,6 +7,8 @@ import { walletAgentId } from '../../../shared/core/to-office';
 import type { UiContext } from './context';
 import { h, setHidden, setText } from './dom';
 import { formatDateTime, relativeTime } from './format';
+import { emptyAction, openMarketsAt } from './empty';
+import { Scoreboard } from './scoreboard';
 import { rankGroups, walletCardModel, type RankRow } from './wallet-model';
 
 const TONE_COLOR: Record<PnlTone, string> = { gain: '#4ade80', loss: '#f87171', zero: '#a1a9b8' };
@@ -120,14 +122,18 @@ export class WalletCard {
 export class RankingView {
   readonly el: HTMLElement;
   private body: HTMLElement;
+  private intro: HTMLElement;
+  private score: Scoreboard;
   private sig = '';
 
   constructor(private ctx: UiContext) {
+    this.score = new Scoreboard(ctx);
+    this.intro = h('p', { class: 'ui-mk__intro', text: tr('Resultado realizado das carteiras que você acompanha, por rede e moeda. Os piores ficam ao lado dos melhores.') });
     this.body = h('div', { class: 'ui-wl__rank' });
     this.el = h(
       'section',
       { class: 'ui-mk ui-wl', attrs: { 'aria-label': tr('Ranking') } },
-      h('p', { class: 'ui-mk__intro', text: tr('Resultado realizado das carteiras que você acompanha, por rede e moeda. Os piores ficam ao lado dos melhores.') }),
+      this.intro,
       this.body,
     );
   }
@@ -139,11 +145,13 @@ export class RankingView {
 
   render(): void {
     const store = this.ctx.store;
+    setHidden(this.intro, !store.core);
     if (!store.core) {
       if (this.sig !== 'demo') {
         this.sig = 'demo';
-        this.body.replaceChildren(h('p', { class: 'ui-mk__status', text: tr('Só ao vivo: rode o OpenSpread no seu computador e abra o Bullroom com ?source=core.') }));
+        this.body.replaceChildren(this.score.el);
       }
+      this.score.render();
       return;
     }
     const ws = store.coreState?.wallets;
@@ -153,7 +161,7 @@ export class RankingView {
     if (sig === this.sig) return;
     this.sig = sig;
     if (!ws?.wallets.length) {
-      this.body.replaceChildren(h('p', { class: 'ui-mk__status', text: tr('Nenhuma carteira ainda. Cole endereços públicos em Mercados › Carteiras.') }));
+      this.body.replaceChildren(...emptyAction(tr('Nenhuma carteira ainda. Cole endereços públicos para acompanhar.'), tr('Adicionar carteira'), () => openMarketsAt(this.ctx, 'wallets')));
       return;
     }
     const days = Math.round(ws.periodMs / 86_400_000);

@@ -5,6 +5,8 @@ import type { BotTrading, PnlTone } from '../../../shared/trading/types';
 import { formatPnl, pnlTone } from '../../../shared/trading/rules';
 import { changeOver, hodlPnl } from '../../../shared/trading/stats';
 import { intlLocale, tr } from '../../../shared/i18n';
+import { DealsBlock } from './deal-chart';
+import { winRate } from './deals-model';
 import { h, setHidden, setText } from './dom';
 import { tradingRoleLabel } from './trading-labels';
 
@@ -17,6 +19,8 @@ export interface BotCardModel {
   pnl: string;
   tone: PnlTone;
   change: string;
+  /** O robô é mais novo que a janela: a variação é desde que ele começou. */
+  sinceStart: boolean;
   changeTone: PnlTone;
   winRate: string;
   trades: string;
@@ -43,9 +47,11 @@ export function botCardModel(t: BotTrading, win: BotWindow, now: number, locale:
     tone: pnlTone(t.pnlUsd),
     change: formatPnl(change, locale),
     changeTone: pnlTone(change),
-    winRate: pct(trades ? ((s?.wins ?? 0) / trades) * 100 : 0),
+    sinceStart: !s?.series.length || s.series[0].at > now - WINDOW_MS[win],
+    winRate: winRate(s?.wins ?? 0, trades, (w, n) => tr('{0} de {1}', [w, n])) ?? '—',
     trades: String(trades),
-    drawdown: formatPnl(-(s?.maxDrawdownUsd ?? 0), locale),
+    // zero sem sinal: "+$0,00" de queda não quer dizer nada
+    drawdown: s?.maxDrawdownUsd ? formatPnl(-s.maxDrawdownUsd, locale) : formatPnl(0, locale).replace('+', ''),
     limitUsed: pct(today < 0 && t.dailyLossLimitUsd > 0 ? Math.min(100, (-today / t.dailyLossLimitUsd) * 100) : 0),
     vsBtc: noBtc ? '—' : formatPnl(vs, locale),
     vsBtcTone: noBtc ? 'zero' : pnlTone(vs),
@@ -61,6 +67,7 @@ export class BotCard {
   private pnl: HTMLElement;
   private change: HTMLElement;
   private values = new Map<keyof BotCardModel, HTMLElement>();
+  private deals = new DealsBlock();
   private last: AgentInfo | null = null;
   private lastNow = 0;
 
@@ -77,10 +84,10 @@ export class BotCard {
     const grid = h('dl', { class: 'ui-bot__grid' });
     const rows: Array<[keyof BotCardModel, string]> = [
       ['winRate', tr('Acerto')],
-      ['trades', tr('Trades')],
-      ['drawdown', tr('Drawdown máx.')],
+      ['trades', tr('Operações fechadas')],
+      ['drawdown', tr('Maior queda')],
       ['limitUsed', tr('Limite de perda usado')],
-      ['vsBtc', tr('vs segurar BTC')],
+      ['vsBtc', tr('Contra só segurar BTC')],
     ];
     for (const [key, label] of rows) {
       const dd = h('dd');
@@ -93,12 +100,14 @@ export class BotCard {
       h('div', { class: 'ui-sec__head' }, h('h3', { class: 'ui-sec__title', text: tr('Robô') }), tabRow),
       this.where,
       h('div', { class: 'ui-bot__hero' }, this.pnl, this.change),
+      this.deals.el,
       grid,
       h('p', { class: 'ui-bot__note', text: tr('Dados simulados. Não é recomendação de investimento.') }),
     );
   }
 
   render(a: AgentInfo, now: number): void {
+    if (this.last?.id !== a.id) this.deals.reset();
     this.last = a;
     this.lastNow = now;
     const t = a.trading;
@@ -109,8 +118,9 @@ export class BotCard {
     setText(this.where, `${t.exchange} · ${t.pair} · ${t.strategy} · ${pos}`);
     setText(this.pnl, m.pnl);
     this.pnl.style.color = TONE_COLOR[m.tone];
-    setText(this.change, tr('{0} em {1}', [m.change, this.win]));
+    setText(this.change, m.sinceStart ? tr('{0} desde que começou', [m.change]) : tr('{0} em {1}', [m.change, this.win]));
     this.change.style.color = TONE_COLOR[m.changeTone];
+    this.deals.render(t, WINDOW_MS[this.win], now);
     for (const [key, el] of this.values) setText(el, m[key] as string);
     this.values.get('vsBtc')!.style.color = TONE_COLOR[m.vsBtcTone];
     for (const [w, b] of this.tabs) {

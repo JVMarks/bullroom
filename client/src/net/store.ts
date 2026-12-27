@@ -14,6 +14,8 @@ import type { CoreState } from '../../../shared/core/types';
 /** Stream do núcleo local do OpenSpread (core/, `npm start`). Só 127.0.0.1. */
 export const CORE_STREAM_URL = `${CORE_BASE}/v1/stream`;
 const CORE_RETRY_MS = 5_000;
+/** Quanto tempo sem o núcleo até o selo deixar de dizer LIVE (uma troca rápida de conexão não pisca). */
+const CORE_STALE_MS = 8_000;
 import { tr } from '../../../shared/i18n';
 
 export type ConnectionState = 'connecting' | 'open' | 'closed' | 'mock';
@@ -170,6 +172,15 @@ export class OfficeStore {
 
   /** Reconecta imediatamente (botão "Tentar agora"), sem esperar o próximo intervalo. */
   reconnectNow(): void {
+    // ao vivo pelo OpenSpread: tenta o núcleo, não o servidor do habblaud
+    if (this.core) {
+      if (this.connection === 'open' || !this.coreOffice) return;
+      if (this.coreRetry) clearTimeout(this.coreRetry);
+      this.coreRetry = null;
+      this.closeSource();
+      this.stopped = false;
+      return this.startCore(this.coreOffice);
+    }
     if (this.mock) return;
     this.clearRetry();
     this.closeSource();
@@ -400,6 +411,7 @@ export class OfficeStore {
   private setConnection(state: ConnectionState): void {
     if (this.connection === state) return;
     this.connection = state;
+    if (this.core) this.coreLostAt = state === 'open' ? null : (this.coreLostAt ?? Date.now());
     this.emit('connection', state);
   }
 
@@ -532,7 +544,19 @@ export class OfficeStore {
   private coreRetry: ReturnType<typeof setTimeout> | null = null;
   private coreWarned = false;
 
+  private coreOffice: CoreOffice | null = null;
+  /** Desde quando o núcleo não responde (epoch ms); null = respondendo, ou fora do modo ao vivo. */
+  private coreLostAt: number | null = null;
+  /** A última tentativa de falar com o núcleo deu erro (o navegador recusado segue em "conectando", sem fechar). */
+  coreFailed = false;
+
+  /** Ao vivo, mas sem o núcleo há mais de alguns segundos: o que está na tela é antigo, não "agora". */
+  get coreStale(): boolean {
+    return this.coreLostAt !== null && !!this.coreState && Date.now() - this.coreLostAt > CORE_STALE_MS;
+  }
+
   private startCore(office = new CoreOffice()): void {
+    this.coreOffice = office;
     this.setConnection('connecting');
     let es: EventSourceLike;
     try {
@@ -546,12 +570,15 @@ export class OfficeStore {
     es.addEventListener('open', () => {
       if (!current()) return;
       this.coreWarned = false;
+      this.coreFailed = false;
       this.setConnection('open');
     });
     es.addEventListener('error', () => {
       if (!current()) return;
-      if (es.readyState === ES_CLOSED) this.coreDown(office);
-      else this.setConnection('connecting');
+      this.coreFailed = true;
+      if (es.readyState === ES_CLOSED) return this.coreDown(office);
+      this.setConnection('connecting');
+      this.emit('connection', this.connection);
     });
     es.addEventListener('state', (ev) => {
       if (!current()) return;

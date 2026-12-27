@@ -2,6 +2,7 @@
 // responder, o terminal, a aprovação no lugar do modo de permissão, sem custo) e a dica dos hooks do Codex.
 import { tradingActivityFallback, tradingHeading, tradingStatusLabel, isBullroomRoom, roomMembersTitle } from './trading-labels';
 import { BotCard } from './bot-card';
+import { ExchangeCard } from './exchange-card';
 import { MarketsView } from './markets';
 import { RouteView } from './route';
 import { RoomWindows, SpreadsView } from './spreads';
@@ -274,6 +275,8 @@ class AgentView {
   /** Bullroom: cartão do robô (só para agentes com `trading`) e a seção de estatísticas do Claude Code. */
   private botCard: BotCard;
   private walletCard: WalletCard;
+  private exchangeCard: ExchangeCard;
+  private nowSecEl: HTMLElement;
   private statsSecEl: HTMLElement;
   private social: SocialSection;
   readonly character: CharacterEditor;
@@ -421,6 +424,8 @@ class AgentView {
     this.statsSecEl = statsSec.el;
     this.botCard = new BotCard();
     this.walletCard = new WalletCard(ctx);
+    this.exchangeCard = new ExchangeCard(ctx);
+    this.nowSecEl = nowSec.el;
     this.codexHint = h('p', { class: 'ui-codex-hint', hidden: true }, ...richText(CODEX_LIVE_HINT));
 
     this.el = h(
@@ -433,6 +438,7 @@ class AgentView {
       statusRow,
       this.botCard.el,
       this.walletCard.el,
+      this.exchangeCard.el,
       this.termBtn,
       this.termWhy,
       this.alert,
@@ -581,10 +587,13 @@ class AgentView {
     const wait = live ? shellWaitIn(a, this.ctx.store.snapshot?.agents ?? [], now) : null;
     const status = wait ? 'shell' : a.status;
     updateStatusDot(this.dot, status);
-    setText(this.statusText, tradingStatusLabel(a) ?? statusLabel(status));
+    const stale = this.ctx.store.coreStale && !!(a.badge || a.trading || a.wallet);
+    setText(this.statusText, stale ? tr('Sem leitura nova') : (tradingStatusLabel(a) ?? statusLabel(status)));
     // Parado num comando longo: o "desde" é o início do comando (o status do servidor continua 'working').
     const since = wait?.foreground ? wait.since : a.statusSince;
     setText(this.statusSince, relativeTime(since, now));
+    // corretora: "há 8 s" ali era desde que a página abriu; a idade que importa é a do preço, no cartão
+    setHidden(this.statusSince, !!a.badge && !a.trading && !a.wallet);
     setTitle(this.statusSince, tr('Desde {0}', [formatClock(since)]));
     const following = this.ctx.world.getOptions().followSelected;
     setAttr(this.followBtn, 'aria-pressed', String(following));
@@ -687,6 +696,13 @@ class AgentView {
     // subagentes, tokens) e a vida social (moedinhas e apostas não combinam com trading); agente comum fica igual.
     this.botCard.render(a, now);
     this.walletCard.render(a, now);
+    this.exchangeCard.render(a, now);
+    // O cartão do robô já traz a posição aberta e as operações; o da corretora, a leitura: "Agora" e "Linha do tempo" repetiam.
+    const market = !!a.trading || !!a.badge || !!a.wallet;
+    setHidden(this.nowSecEl, market);
+    setHidden(this.timelineSec.el, market);
+    // na corretora, o título era "bid … ask …", que o cartão mostra com nome e casas certas
+    if (a.badge && !a.trading && !a.wallet && !this.exchangeCard.el.hidden) setHidden(this.title, true);
     if (a.trading || a.badge || a.wallet) for (const el of [this.termBtn, this.termWhy, this.msgSec.el, this.social.el, this.tasksSec.el, this.teamSec.el, this.statsSecEl]) setHidden(el, true);
 
     // Codex: como ter o ao vivo e as aprovações por aqui (o servidor ainda não diz se os hooks dele estão ligados).
@@ -1158,7 +1174,7 @@ export class Drawer implements UiComponent {
       setText(this.heading, tr('Spreads'));
       this.spreadsView.render();
     } else if (mode === 'ranking') {
-      setText(this.heading, tr('Ranking'));
+      setText(this.heading, this.ctx.store.core ? tr('Ranking') : tr('Placar'));
       this.rankingView.render();
     } else if (mode === 'bubbles') {
       setText(this.heading, tr('Bolhas'));

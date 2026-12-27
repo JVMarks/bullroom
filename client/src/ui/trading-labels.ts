@@ -64,3 +64,8 @@ export function tradingActivityFallback(a: Who): string | null {
   if (a.trading && !a.trading.simulated && a.trading.position !== 'flat' && a.trading.ejectedAt === undefined) return tr('posição aberta');
   return a.trading || a.wallet ? tr('sem operação ainda') : a.badge ? tr('ao vivo') : null;
 }
+
+/** Última atividade que fechou uma operação: o resultado diz mais que "COMPRA" ao lado de "zerado". */
+export function closedActivityText(resultUsd: number | undefined): string | null {
+  return resultUsd === undefined ? null : tr('fechou com {0}', [formatPnl(resultUsd, intlLocale())]);
+}

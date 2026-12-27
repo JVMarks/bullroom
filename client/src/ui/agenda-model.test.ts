@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { agendaAlarm, CoreOffice } from '../../../shared/core/to-office';
 import type { AgendaEvent, CoreState } from '../../../shared/core/types';
 import { localToIso, sameConfig } from './markets-model';
-import { eventTitle, feedsLine, groupEvents, radarRows } from './agenda-model';
+import { eventTitle, feedsLine, groupEvents, radarRows, timeLeft } from './agenda-model';
 
 const NOW = Date.parse('2026-11-10T12:00:00Z');
 const ev = (id: string, at: number, over: Partial<AgendaEvent> = {}): AgendaEvent => ({ id, title: id, kind: 'user', at, impact: 'high', source: 'config', origin: 'user', pairs: [], ...over });
@@ -66,5 +66,14 @@ describe('agenda', () => {
     expect(sameConfig({ ...base, events: [{ title: 'x', at: '2026-11-20T14:00:00-03:00', impact: 'low' }] }, base)).toBe(false);
     expect(sameConfig({ ...base, radar: { feeds: ['https://a/rss'], keywords: [] } }, base)).toBe(false);
     expect(sameConfig({ ...base, radar: { feeds: [], keywords: [] } }, { ...base, radar: { feeds: [], keywords: [] } })).toBe(true);
+  });
+});
+
+describe('contagem regressiva', () => {
+  it('dias e horas, minutos, e nada para o que passou', () => {
+    expect(timeLeft(NOW + 52 * 3_600_000, NOW)).toBe('2 d 4 h');
+    expect(timeLeft(NOW + 45 * 60_000, NOW)).toBe('45 min');
+    expect(timeLeft(NOW + 5_000, NOW)).toBe('1 min');
+    expect(timeLeft(NOW, NOW)).toBe('');
   });
 });
