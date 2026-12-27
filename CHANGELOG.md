@@ -16,6 +16,7 @@ do meio (0.**3**.0).
 - Agenda com contagem regressiva em cada evento e o próximo de alto impacto em destaque, mesmo além dos 14 dias (precisa do OpenSpread atualizado).
 - Celular: o feed não para mais de acompanhar depois de um toque, "N novas" flutua sobre a lista, os botões dos painéis têm altura de dedo e, deitado, o cartão já mostra o resultado.
 - Sala cheia: valores que ficariam um por cima do outro viram ▲ ou ▼, e o nome do par nunca é cortado na placa.
+- Painéis com uma margem só, "Centralizar" na linha do nome da sala, e a atividade da sala mostra quanto cada operação fechada deu.
 - **Operações com começo, meio e fim.** O cartão do robô desenha o PL no tempo, marca cada operação fechada (▲ ganho, ▼ perda) e lista
   quanto durou e quanto deu. Até 30 operações, o acerto sai como contagem ("3 de 5"), porque percentual com pouca amostra engana.
 - **Placar dos robôs.** Os melhores e os piores lado a lado, com os ejetados que já saíram da sala.

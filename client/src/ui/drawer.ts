@@ -73,7 +73,8 @@ import {
   updateProviderTag,
   updateStatusDot,
 } from './widgets';
-import { tr } from '../../../shared/i18n';
+import { intlLocale, tr } from '../../../shared/i18n';
+import { formatPnl, pnlTone } from '../../../shared/trading/rules';
 
 /** Itens da linha do tempo mostrados de início; "Mostrar mais" acrescenta outro tanto. */
 const TIMELINE_STEP = 15;
@@ -126,13 +127,21 @@ function createTimelineItem(): HTMLElement {
     { class: 'ui-tl' },
     h('span', { class: 'ui-tl__icon', attrs: { 'aria-hidden': 'true' } }),
     h('span', { class: 'ui-tl__text' }),
+    h('b', { class: 'ui-feed__result', hidden: true }),
     h('time', { class: 'ui-tl__time' }),
   );
 }
 
 function updateTimelineItem(li: HTMLElement, a: Activity, now: number, who?: string): void {
-  const [icon, text, time] = li.children as unknown as HTMLElement[];
+  const [icon, text, result, time] = li.children as unknown as HTMLElement[];
   setText(icon, a.icon);
+  // operação que fechou: ganho ou perda na linha, como no feed (a do motor já traz o valor no texto)
+  const value = a.detail ? undefined : a.resultUsd;
+  setHidden(result, value === undefined);
+  if (value !== undefined) {
+    setText(result, formatPnl(value, intlLocale()));
+    setVariant(result, 'is-', pnlTone(value));
+  }
   setText(text, who ? `${who}: ${a.text}` : a.text);
   setText(time, relativeTime(a.at, now));
   setAttr(time, 'datetime', new Date(a.at).toISOString());
@@ -567,7 +576,8 @@ class AgentView {
     setText(this.role, roleLabel(a));
     setVariant(this.role, 'ui-role--', a.kind);
     setText(this.title, a.title ?? '');
-    setHidden(this.title, !a.title);
+    // robô de trading: a estratégia já está na linha do cartão
+    setHidden(this.title, !a.title || !!a.trading);
     setTitle(this.title, a.title ?? '');
     updateAccountChip(this.accChip, account, a.account, a.provider);
     setText(this.accName, account?.name ?? a.account);

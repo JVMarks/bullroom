@@ -97,7 +97,7 @@ export class BotCard {
     this.el = h(
       'section',
       { class: 'ui-sec ui-bot', hidden: true },
-      h('div', { class: 'ui-sec__head' }, h('h3', { class: 'ui-sec__title', text: tr('Robô') }), tabRow),
+      h('div', { class: 'ui-sec__head' }, h('h3', { class: 'ui-sec__title', text: tr('Resultado') }), tabRow),
       this.where,
       h('div', { class: 'ui-bot__hero' }, this.pnl, this.change),
       this.deals.el,

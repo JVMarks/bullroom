@@ -12964,3 +12964,66 @@ button.ui-portfolio__total:focus-visible {
     display: none;
   }
 }
+
+/* Bullroom: a gaveta já tem margem; a segunda, de dentro do painel, só tirava largura do conteúdo. */
+.ui-drawer__body > .ui-mk,
+.ui-drawer__body > :not(.ui-agent-view) > .ui-mk {
+  padding: 0;
+}
+@media (pointer: coarse) {
+  .ui-mk__chip {
+    padding-block: 0;
+  }
+  .ui-mk__chip .ui-mk__x {
+    min-height: 40px;
+    min-width: 36px;
+  }
+}
+
+.ui-root:has(.ui-topbar.is-trading) .ui-mk .ui-btn {
+  justify-content: center;
+}
+.ui-an__body > .ui-link-btn {
+  align-self: flex-start;
+}
+
+/* Bullroom: no cartão da sala, "Centralizar" fica na linha do nome em vez de ocupar uma só para ele. */
+.ui-root:has(.ui-topbar.is-trading) .ui-room-view {
+  position: relative;
+}
+.ui-root:has(.ui-topbar.is-trading) .ui-room-view > .ui-room-hero {
+  padding-right: 124px;
+}
+.ui-root:has(.ui-topbar.is-trading) .ui-room-view > .ui-status {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ui-tl:has(> .ui-feed__result:not([hidden])) {
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+}
+@media (pointer: coarse) {
+  .ui-root:has(.ui-topbar.is-trading) .ui-room-link {
+    display: inline-flex;
+    align-items: center;
+  }
+  .ui-xc__list li {
+    align-items: center;
+  }
+}
+
+/* Bullroom: no topo, o toque vale na altura toda da barra, sem mudar o desenho. */
+@media (pointer: coarse) {
+  :is(.ui-portfolio__total, .ui-portfolio__sim, .ui-rt__sum .ui-link-btn) {
+    position: relative;
+  }
+  :is(.ui-portfolio__total, .ui-portfolio__sim, .ui-rt__sum .ui-link-btn)::after {
+    content: '';
+    position: absolute;
+    inset: -13px -3px;
+  }
+}

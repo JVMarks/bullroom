@@ -94,7 +94,7 @@ export class AnalysesView {
 
     const notice = h('p', { class: 'ui-an__notice', text: tr('Registro do próprio usuário. Não é ordem nem recomendação.') });
     if (!total.submitted) {
-      this.body.replaceChildren(h('p', { class: 'ui-mk__status', text: tr('Nenhuma análise ainda. Conecte o seu Claude ou Codex ao OpenSpread e peça uma análise.') }), h('a', { class: 'ui-wl__link', text: tr('Como conectar'), attrs: { href: 'https://github.com/JVMarks/OpenSpread#connect-claude-or-codex-mcp', target: '_blank', rel: 'noopener noreferrer' } }), notice);
+      this.body.replaceChildren(h('p', { class: 'ui-mk__status', text: tr('Nenhuma análise ainda. Conecte o seu Claude ou Codex ao OpenSpread e peça uma análise.') }), h('a', { class: 'ui-link-btn', text: tr('Como conectar'), attrs: { href: 'https://github.com/JVMarks/OpenSpread#connect-claude-or-codex-mcp', target: '_blank', rel: 'noopener noreferrer' } }), notice);
       return;
     }
     this.body.replaceChildren(

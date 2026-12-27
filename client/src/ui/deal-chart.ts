@@ -90,7 +90,9 @@ export class DealsBlock {
     const deals = s?.deals ?? [];
     const wins = deals.filter((d) => pnlTone(d.pnlUsd) === 'gain').length;
     const losses = deals.filter((d) => pnlTone(d.pnlUsd) === 'loss').length;
-    setText(this.count, deals.length ? tr('{0} com ganho · {1} com perda', [wins, losses]) : '');
+    const tally = tr('{0} com ganho · {1} com perda', [wins, losses]);
+    // o robô guarda só as mais recentes: quando fechou mais que isso, a contagem diz de quantas é
+    setText(this.count, !deals.length ? '' : (s?.trades ?? 0) > deals.length ? tr('últimas {0}: {1}', [deals.length, tally]) : tally);
     setHidden(this.empty, deals.length > 0);
     setHidden(this.list, !deals.length);
     setHidden(this.more, deals.length <= LIST);

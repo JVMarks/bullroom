@@ -3907,4 +3907,5 @@ export const EN: Readonly<Record<string, string>> = {
   'Ver a sala simulada': 'See the simulated room',
   'Primeira vez: como instalar': 'First time: how to install',
   'O OpenSpread parou de responder. Os preços na tela são das {0}, não de agora. Confira o terminal onde ele roda.': 'OpenSpread stopped responding. The prices on screen are from {0}, not from now. Check the terminal where it runs.',
+  'últimas {0}: {1}': 'last {0}: {1}',
 };
