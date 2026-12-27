@@ -471,20 +471,21 @@ export class Overlay {
       extra = h + 2;
       y -= extra;
     }
-    // nem no degrau de cima há lugar: em vez de um número por cima do outro, fica a cor (o cartão e a lista têm o valor)
-    const crowded = extra > 0 && this.overlaps(x, y, w, h) && ch.id !== this.pnlFocus;
     const seen = this.pnlSeen.get(ch.id);
     if (!seen) this.pnlSeen.set(ch.id, { text: badge.text, at: -Infinity });
     else if (seen.text !== badge.text) this.pnlSeen.set(ch.id, { text: badge.text, at: now });
     const flash = Math.max(0, 1 - (now - (this.pnlSeen.get(ch.id)!.at)) / PNL_FLASH_MS);
     const color = PNL_COLORS[badge.tone];
+    // nem no degrau de cima há lugar: em vez de um número por cima do outro, fica a cor (o cartão e a lista têm o valor)
+    // na visão geral, quem está em zero também vira ponto: a placa cinza só tampava o telão e os vizinhos
+    const quiet = small && badge.tone === 'zero' && flash === 0;
+    const crowded = (quiet || (extra > 0 && this.overlaps(x, y, w, h))) && ch.id !== this.pnlFocus;
     if (crowded) {
       this.drawPnlDot(this.sx(head.x), y + extra + h - 5, badge.tone, color, flash);
       return 8;
     }
     ctx.save();
-    // na visão geral, quem está em zero recua: o olho vai para quem ganhou ou perdeu
-    ctx.globalAlpha = ch.info.status === 'offline' ? 0.75 : small && badge.tone === 'zero' && flash === 0 ? 0.6 : 1;
+    ctx.globalAlpha = ch.info.status === 'offline' ? 0.75 : 1;
     ctx.fillStyle = 'rgba(12, 16, 22, 0.9)';
     ctx.strokeStyle = color;
     ctx.lineWidth = 1 + flash * 1.5;

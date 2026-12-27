@@ -65,13 +65,13 @@ export class Welcome implements UiComponent {
     this.rows.replaceChildren(
       ...(mode === 'live'
         ? [
-            row([chip(val(1.3, 'bp'), 'gain'), chip(val(-0.8, 'bp'), 'loss')], tr('Quanto a corretora está acima ou abaixo do preço médio da sala.')),
+            row([chip(val(1.3, 'bp'), 'gain'), chip(val(-0.8, 'bp'), 'loss')], tr('Quanto a corretora está acima ou abaixo do preço médio. As mesas mais acesas são as pontas: a mais barata e a mais cara.')),
             row([chip(val(-0.19, 'pct'), 'loss')], tr('Na placa da sala: o melhor spread, já sem as taxas.')),
             row([chip('LIVE', 'gain')], tr('Dados públicos, só leitura. Nenhuma ordem sai daqui sem você ligar o modo real.')),
           ]
         : [
             row([chip(val(0.12), 'gain'), chip(val(-0.05), 'loss')], tr('Sobre a cabeça: o resultado de cada robô hoje.')),
-            row([h('span', { class: 'ui-status-dot is-working' }), h('span', { class: 'ui-status-dot is-idle' })], tr('Na mesa, está operando. Andando pelo prédio, espera a próxima entrada.')),
+            row([h('span', { class: 'ui-status-dot is-working' }), h('span', { class: 'ui-status-dot is-idle' })], tr('Mesa acesa: posição aberta. Na penumbra ou andando, o robô espera a próxima entrada.')),
             row([chip('SIMULATED', 'sim')], tr('Tudo aqui é simulado: nenhuma corretora, chave ou dinheiro real.')),
           ]),
     );

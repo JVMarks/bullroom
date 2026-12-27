@@ -16,6 +16,7 @@ import { cobwebScale, hourglassIcon, HOURGLASS_FLIP_MS, STORM_LIFT } from '../si
 import type { Sim } from '../sim/sim';
 import { buildAnim, furnitureScale, NO_ANIM, sweepDelay, type BuildAnim } from './anim';
 import { daylightModeOf, parseHourParam } from './daylight';
+import { FloorLight } from './floor-light';
 import { reducedMotion, RoomFxRenderer } from './github-fx';
 import { Lighting } from './lighting';
 import { Particles } from './particles';
@@ -126,6 +127,7 @@ export class Renderer {
   clock: () => number = () => Date.now();
   /** Ciclo dia/noite: mapa de luz e brilhos. */
   readonly lighting: Lighting;
+  private readonly floorLight: FloorLight;
   assets: WorldAssets | null = null;
   /** Último fator noturno aplicado (usado pelo overlay). */
   night = 0;
@@ -142,6 +144,7 @@ export class Renderer {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.exterior = layoutExterior(sim.building.cols);
     this.lighting = new Lighting(art, sim);
+    this.floorLight = new FloorLight(sim);
   }
 
   setAssets(a: WorldAssets | null): void {
@@ -514,6 +517,7 @@ export class Renderer {
     // ---- luz: noite, salas apagadas, brilhos
     this.night = this.lighting.night;
     this.drawLighting(now, vx0, vy0, vx1, vy1);
+    this.floorLight.draw(ctx, this, view, now, dt, !!opts.floorLight, this.night, this.spot.on, reducedMotion());
     if (this.theme !== 'none') {
       for (const vis of this.areas.values()) {
         if (vis.room && vis.room.phase !== 'ready') continue;

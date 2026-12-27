@@ -101,6 +101,7 @@ export class SettingsPopover implements UiComponent {
   private about: AboutGroup;
   /** Bullroom: nos modos de trading, partes do habblaud trocam de texto ou somem (sem agentes, sem servidor). */
   private officeTitle: HTMLElement;
+  private floorRow: HTMLElement;
   private noticesGroup: HTMLElement;
   private langHint: HTMLElement;
   private bullroomAbout: HTMLElement;
@@ -148,6 +149,7 @@ export class SettingsPopover implements UiComponent {
       ],
       (v) => ctx.updatePrefs({ daylight: v }),
     );
+    this.floorRow = sw('floorLight', tr('Luz de pregão'), tr('A sala fica em meia-luz e cada mesa acende pelo estado: forte com posição aberta, fraca sem posição, apagada parada.'), flip('floorLight'));
     this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu, luzes e sol nas janelas seguem a hora local.') }));
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
@@ -404,6 +406,7 @@ export class SettingsPopover implements UiComponent {
         this.bubbles.row,
         this.liveliness.row,
         this.daylight.row,
+        this.floorRow,
       ),
       this.noticesGroup,
       this.soundGroup.el,
@@ -487,6 +490,7 @@ export class SettingsPopover implements UiComponent {
     setHidden(this.remoteGroup, !access().remote);
     this.about.render();
     const trading = tradingOffice(this.ctx.store.snapshot);
+    setHidden(this.floorRow, !trading);
     setText(this.officeTitle, trading ? tr('Sala') : tr('Escritório'));
     const moveLabel = this.liveliness.row.querySelector('.ui-set__label');
     if (moveLabel) setText(moveLabel, trading ? tr('Movimento pela sala') : tr('Movimento pelo escritório'));

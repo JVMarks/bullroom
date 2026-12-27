@@ -17,6 +17,8 @@ export interface WorldOptions {
   dayNight: boolean;
   /** (Opcional, aditivo) Ciclo dia/noite: automático, sempre dia ou sempre noite. Vale sobre `dayNight`. */
   daylight?: DaylightMode;
+  /** (Opcional, aditivo) Bullroom: luz de pregão, com cada mesa acesa pelo estado do robô. */
+  floorLight?: boolean;
   /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal ou Halloween. */
   theme?: OfficeTheme;
 }

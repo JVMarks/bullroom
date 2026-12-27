@@ -12,6 +12,9 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- **Luz de pregão.** A sala de trading fica em meia-luz e cada mesa acende pelo estado do robô: forte com posição aberta, fraca sem posição,
+  apagada parada, com o tom do resultado. Ganho e perda acendem igual. Ao vivo, as duas pontas do spread ficam acesas. Desliga em Configurações.
+- Visão geral mais limpa: quem está em zero vira um ponto e não tampa mais o telão da sala.
 - Ao vivo, quando o OpenSpread para de responder, a sala avisa: o selo muda para NOT LIVE, o topo mostra a hora da última leitura, a sala perde a cor e "Tentar agora" reconecta no núcleo. Sem o núcleo ligado, a tela de abertura diz o que rodar, com botão de copiar e atalho para a sala simulada.
 - Agenda com contagem regressiva em cada evento e o próximo de alto impacto em destaque, mesmo além dos 14 dias (precisa do OpenSpread atualizado).
 - Celular: o feed não para mais de acompanhar depois de um toque, "N novas" flutua sobre a lista, os botões dos painéis têm altura de dedo e, deitado, o cartão já mostra o resultado.

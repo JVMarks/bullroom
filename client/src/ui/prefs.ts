@@ -12,6 +12,8 @@ export interface UiPrefs {
   liveliness: WorldOptions['liveliness'];
   /** Ciclo dia/noite: automático (hora local), sempre dia ou sempre noite. */
   daylight: DaylightMode;
+  /** Bullroom: luz de pregão (cada mesa acende pelo estado do robô). Só vale nos modos de trading. */
+  floorLight: boolean;
   theme: NonNullable<WorldOptions['theme']>;
   /** Sons sintetizados (interruptor geral; desligado por padrão). */
   sound: boolean;
@@ -34,6 +36,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   bubbles: DEFAULT_WORLD_OPTIONS.bubbles,
   liveliness: DEFAULT_WORLD_OPTIONS.liveliness,
   daylight: 'auto',
+  floorLight: true,
   theme: 'auto',
   sound: false,
   sounds: DEFAULT_SOUND_SETTINGS,
@@ -61,6 +64,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     liveliness: oneOf(o.liveliness, ['calm', 'normal', 'lively'] as const, d.liveliness),
     // preferências antigas: o interruptor "dia e noite" desligado vira "sempre dia"
     daylight: oneOf(o.daylight, ['auto', 'day', 'night'] as const, o.dayNight === false ? 'day' : d.daylight),
+    floorLight: bool(o.floorLight, d.floorLight),
     theme: oneOf(o.theme, ['auto', 'none', 'christmas', 'halloween'] as const, d.theme),
     sound: bool(o.sound, d.sound),
     sounds: sanitizeSoundSettings(o.sounds),
@@ -94,7 +98,7 @@ export function savePrefs(storage: StorageLike | null, prefs: UiPrefs): void {
 
 /** Parte das preferências que o mundo (canvas) consome. */
 export function worldOptionsFrom(p: UiPrefs): Partial<WorldOptions> {
-  return { showNames: p.showNames, bubbles: p.bubbles, liveliness: p.liveliness, dayNight: p.daylight !== 'day', daylight: p.daylight, theme: p.theme };
+  return { showNames: p.showNames, bubbles: p.bubbles, liveliness: p.liveliness, dayNight: p.daylight !== 'day', daylight: p.daylight, floorLight: p.floorLight, theme: p.theme };
 }
 
 /** localStorage com proteção contra navegadores que lançam exceção ao acessá-lo. */
