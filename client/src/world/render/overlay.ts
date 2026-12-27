@@ -12,8 +12,9 @@ import type { Character } from '../sim/character';
 import { shellAgeKey, shellBubbleAlpha, shellBubbleText, STORM_LIFT, unitHash } from '../sim/shell';
 import type { Sim } from '../sim/sim';
 import { buildAnim } from './anim';
-import { drawFxBanner } from './github-fx';
+import { drawFxBanner, reducedMotion } from './github-fx';
 import type { HeadInfo, Renderer } from './renderer';
+import { closedTrade, type TradeSeen } from './trade-fx';
 import { intlLocale, tr } from '../../../../shared/i18n';
 import { formatPnl, formatValue, pnlTone, valueTone } from '../../../../shared/trading/rules';
 import type { PnlTone, ValueUnit } from '../../../../shared/trading/types';
@@ -51,6 +52,9 @@ const PNL_H_SMALL = 13;
 const PNL_SMALL_ZOOM = 1.5;
 /** Destaque curto quando o valor muda (princípio da calma: parado no resto do tempo). */
 const PNL_FLASH_MS = 700;
+/** Resultado da operação que fechou: quanto tempo fica na tela e quanto sobe (px). */
+const TRADE_MS = 1500;
+const TRADE_RISE = 16;
 const PNL_COLORS: Record<PnlTone, string> = { gain: '#4ade80', loss: '#f87171', zero: '#a1a9b8' };
 
 /**
@@ -259,6 +263,9 @@ export class Overlay {
   private labelPool: Label[] = [];
   /** Último texto de PL de cada robô e quando mudou (para o destaque curto). */
   private pnlSeen = new Map<string, { text: string; at: number }>();
+  /** Operações de cada robô e o resultado da última que fechou. */
+  private tradeSeen = new Map<string, TradeSeen>();
+  private tradeFx = new Map<string, { delta: number; at: number }>();
   private nb = 0;
   private nl = 0;
   private rationIn: { room: string; prio: number; changedAt: number }[] = [];
@@ -465,7 +472,8 @@ export class Overlay {
     const flash = Math.max(0, 1 - (now - (this.pnlSeen.get(ch.id)!.at)) / PNL_FLASH_MS);
     const color = PNL_COLORS[badge.tone];
     ctx.save();
-    ctx.globalAlpha = ch.info.status === 'offline' ? 0.75 : 1;
+    // na visão geral, quem está em zero recua: o olho vai para quem ganhou ou perdeu
+    ctx.globalAlpha = ch.info.status === 'offline' ? 0.75 : small && badge.tone === 'zero' && flash === 0 ? 0.6 : 1;
     ctx.fillStyle = 'rgba(12, 16, 22, 0.9)';
     ctx.strokeStyle = color;
     ctx.lineWidth = 1 + flash * 1.5;
@@ -484,7 +492,40 @@ export class Overlay {
     ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
     ctx.restore();
     this.place(x, y, w, h);
+    this.drawTradeResult(ch, x + w, y, now, small);
     return h + 3 + extra;
+  }
+
+  /** Resultado da operação que acabou de fechar, subindo ao lado do balão de PL. */
+  private drawTradeResult(ch: Character, x: number, y: number, now: number, small: boolean): void {
+    const t = ch.info.trading;
+    if (!t?.stats) return;
+    const r = closedTrade(this.tradeSeen.get(ch.id), t);
+    this.tradeSeen.set(ch.id, r.seen);
+    if (r.delta !== null) this.tradeFx.set(ch.id, { delta: r.delta, at: now });
+    const fx = this.tradeFx.get(ch.id);
+    if (!fx) return;
+    const p = (now - fx.at) / TRADE_MS;
+    if (p >= 1 || p < 0) {
+      this.tradeFx.delete(ch.id);
+      return;
+    }
+    // na visão geral os balões ficam colados: lá, o brilho do próprio balão já avisa
+    if (small) return;
+    const { ctx } = this;
+    const rise = reducedMotion() ? 0 : TRADE_RISE * (1 - (1 - p) ** 3);
+    ctx.save();
+    ctx.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : 1;
+    ctx.font = PNL_FONT;
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(12, 16, 22, 0.95)';
+    ctx.fillStyle = PNL_COLORS[pnlTone(fx.delta)];
+    const text = formatPnl(fx.delta, intlLocale()).replace('$', '');
+    ctx.strokeText(text, x, y - 4 - rise);
+    ctx.fillText(text, x, y - 4 - rise);
+    ctx.restore();
   }
 
   /** Quem senta virado para a câmera atrás de uma mesa: a etiqueta nos pés cobriria a tela do colega. */

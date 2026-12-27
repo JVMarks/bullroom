@@ -28,6 +28,7 @@ import { Notifier } from './notify';
 import { ConnectionBanner, EmptyState, Splash } from './overlays';
 import { focusPermission, nextPermissionAgent } from './permission';
 import { loadPrefs, safeLocalStorage, savePrefs, worldOptionsFrom, type UiPrefs } from './prefs';
+import { Palette } from './palette';
 import { SettingsPopover } from './settings';
 import { Sidebar } from './sidebar';
 import { SoundControl } from './sound';
@@ -37,6 +38,7 @@ import { TimelapsePlayer } from './timelapse';
 import { Toasts } from './toasts';
 import { UpdateToaster } from './version';
 import { TopBar } from './topbar';
+import { Welcome } from './welcome';
 import { UpdateBanner } from './update';
 import { WorldPopups } from './world/world-popups';
 import { WorldChip } from './world/world-chip';
@@ -79,6 +81,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   let settings: SettingsPopover;
   let worldDialog: WorldDialog;
   let help: HelpDialog;
+  let palette: Palette;
   let area: FreeArea;
   let timelapse: TimelapsePlayer;
   /** A seleção em curso partiu da UI (lista, feed, aviso...), não de um clique no canvas. */
@@ -160,6 +163,9 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     },
     openHelp: (section) => help.open(section),
     toggleSettings: () => settings.toggle(topbar.settingsBtn),
+    togglePalette() {
+      if (palette.isOpen || (tradingOffice(store.snapshot) && !inCity() && !modalOpen())) palette.toggle();
+    },
     toggleMarkets(open) {
       drawer.togglePanel('markets', open);
       applyLayout();
@@ -312,6 +318,8 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     };
   }
   help = new HelpDialog(() => (!tradingOffice(store.snapshot) ? 'office' : store.core ? 'live' : 'sim'));
+  palette = new Palette(ctx);
+  const welcome = new Welcome(ctx, () => ctx.togglePalette());
   const day = new DayLauncher(ctx, (el) => root.append(el));
   topbar.addPanelButton(day.button);
   // Botão direito numa sala (lista lateral ou escritório): renomear.
@@ -329,7 +337,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   root.classList.add('ui-root');
   const liveScreen = new LiveScreen(ctx);
   root.append(liveScreen.el);
-  root.append(timelapse.vignette, topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, timelapse.el, timelapse.badge, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, help.el, renamer.el, live, splash.el);
+  root.append(timelapse.vignette, topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, timelapse.el, timelapse.badge, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, help.el, renamer.el, welcome.el, palette.el, live, splash.el);
   area = new FreeArea(world, { root, topbar: topbar.el, sidebar: sidebar.el, drawer: drawer.el, feed: feed.el }, () => ({
     sidebar: panels.sidebar,
     feed: panels.feed,
@@ -338,7 +346,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   }));
   drawer.onLayoutChange = () => applyLayout();
 
-  const components: UiComponent[] = [liveScreen, topbar, sidebar, drawer, terminal, pty, history, deliveries, feed, toasts, settings, empty, banner, tip, notifier, splash, timelapse, sound, day, updateToaster, worldDialog, popups, worldChip];
+  const components: UiComponent[] = [welcome, liveScreen, topbar, sidebar, drawer, terminal, pty, history, deliveries, feed, toasts, settings, empty, banner, tip, notifier, splash, timelapse, sound, day, updateToaster, worldDialog, popups, worldChip];
   if (scene) components.push(scene);
   root.append(worldSocial.el);
   components.push(worldSocial);
@@ -421,7 +429,18 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
 
   addEventListener('keydown', (e) => onKey(e));
 
+  /** Alguma janela modal na tela (ajuda, aprovação de ordem...): a paleta não abre por cima dela. */
+  function modalOpen(): boolean {
+    return [...document.querySelectorAll('dialog[open], :not(dialog)[aria-modal="true"]')].some((el) => el.getClientRects().length > 0);
+  }
+
   function onKey(e: KeyboardEvent): void {
+    // Bullroom: Ctrl+K (⌘K) abre e fecha a paleta, também com o foco num campo de texto.
+    if (!e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k' && tradingOffice(store.snapshot)) {
+      e.preventDefault();
+      ctx.togglePalette();
+      return;
+    }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     // Na cidade os atalhos do escritório ficam desligados: Esc fecha o cartão aberto ou volta ao escritório.
     if (inCity()) {
@@ -436,7 +455,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       return;
     }
     if (e.key === 'Escape') {
-      if (help.isOpen || settings.isOpen || worldDialog.isOpen || history.isOpen) return; // diálogo/popover tratam o próprio Esc
+      if (palette.isOpen || help.isOpen || settings.isOpen || worldDialog.isOpen || history.isOpen) return; // diálogo/popover tratam o próprio Esc
       // O terminal flutua sobre tudo: fecha primeiro (a busca dele, depois ele; a gaveta continua aberta).
       if (terminal.isOpen) {
         terminal.escape();
@@ -461,7 +480,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       }
       return;
     }
-    if (isTypingTarget(e.target) || help.isOpen || worldDialog.isOpen) return;
+    if (isTypingTarget(e.target) || palette.isOpen || help.isOpen || worldDialog.isOpen) return;
     switch (e.key) {
       case '/':
         e.preventDefault();

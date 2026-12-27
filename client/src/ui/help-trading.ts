@@ -2,9 +2,11 @@
 // Claude Code, terminal, contas e GitHub, que não existem aqui; esta fala de salas, robôs, corretoras e do OpenSpread.
 import { tr } from '../../../shared/i18n';
 import { h } from './dom';
+import { PALETTE_KEYS } from './palette';
 
 /** Atalhos que valem nos modos de trading (os de terminal, timelapse, permissões e "Meu dia" ficam fora). */
 const SHORTCUTS: Array<[string[], string]> = [
+  [[PALETTE_KEYS], tr('Buscar ou abrir qualquer sala, robô ou painel')],
   [['/'], tr('Buscar sala, robô ou corretora')],
   [['F'], tr('Seguir o personagem selecionado')],
   [['O', '0'], tr('Visão geral do prédio')],

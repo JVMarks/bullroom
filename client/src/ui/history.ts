@@ -140,6 +140,8 @@ export class HistoryPopover implements UiComponent {
   ) {
     this.button = iconButton(ICONS.clock, tr('Histórico de sessões'), () => this.toggle(), 'ui-hist-btn');
     setAttr(this.button, 'aria-haspopup', 'dialog');
+    // Bullroom: sessões do Claude Code não existem nos modos de trading (o CSS esconde).
+    setAttr(this.button, 'data-habblaud', '1');
     setAttr(this.button, 'aria-expanded', 'false');
 
     const searchIcon = h('span', { class: 'ui-search__icon', attrs: { 'aria-hidden': 'true' } });

@@ -68,6 +68,8 @@ export interface UiContext {
   openHelp(section?: HelpSection): void;
   toggleSettings(): void;
   /** Abre/fecha o painel "Mercados" (corretoras e pares do OpenSpread) na gaveta da direita. */
+  /** Bullroom: paleta de comandos (Ctrl+K). */
+  togglePalette(): void;
   toggleMarkets(open?: boolean): void;
   /** Abre/fecha o painel "Spreads" (melhor spread de cada sala em 5 min, 1 h e 24 h) na gaveta da direita. */
   toggleSpreads(open?: boolean): void;

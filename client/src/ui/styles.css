@@ -12170,3 +12170,243 @@ button.ui-portfolio__total:focus-visible {
 .ui-lv__stop-panel { margin-top: 6px; border-color: #f87171; color: #f87171; }
 .ui-lv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--ui-line-strong); border-radius: 8px; background: var(--ui-bg-soft); color: var(--ui-text); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
 .ui-lv-chip[hidden] { display: none; }
+
+/* Bullroom: porta de entrada da paleta na barra do topo (só nos modos de trading). */
+.ui-cmdk {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  flex: 0 1 260px;
+  min-width: 0;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 7px 0 11px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(5, 7, 12, 0.34);
+  color: var(--ui-muted);
+  font-size: 13px;
+  transition: background-color 0.12s, color 0.12s;
+}
+.ui-topbar.is-trading .ui-cmdk {
+  display: flex;
+}
+.ui-cmdk:hover {
+  background: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+.ui-cmdk:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.ui-cmdk__icon {
+  display: flex;
+  flex: none;
+}
+.ui-cmdk__text {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-cmdk .ui-kbd,
+.ui-pal .ui-kbd,
+.ui-welcome .ui-kbd {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Bullroom: paleta de comandos (ui/palette.ts). */
+.ui-dialog.ui-pal {
+  width: min(600px, calc(100vw - 24px));
+  max-height: min(66vh, 560px);
+  margin-top: 12vh;
+}
+/* Abre muitas vezes por dia: sem animação de entrada. */
+.ui-dialog.ui-pal[open] {
+  animation: none;
+}
+.ui-pal::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ui-pal__head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: none;
+  height: 54px;
+  padding: 0 14px 0 17px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.ui-pal__icon {
+  display: flex;
+  color: var(--ui-muted);
+}
+.ui-pal__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ui-text);
+  font: 16px/1 var(--font-ui);
+}
+.ui-pal__input::placeholder {
+  color: var(--ui-faint);
+}
+.ui-pal__list {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 176, 210, 0.25) transparent;
+}
+.ui-pal__group {
+  padding: 11px 11px 5px;
+  color: var(--ui-faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ui-pal__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ui-pal__row.is-active {
+  background: var(--ui-accent-soft);
+  box-shadow: inset 3px 0 0 var(--ui-accent);
+}
+.ui-pal__label {
+  flex: none;
+  font-weight: 600;
+}
+.ui-pal__hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-pal__kind {
+  flex: none;
+  margin-left: auto;
+  color: var(--ui-faint);
+  font-size: 12px;
+}
+.ui-pal__row > .ui-kbd {
+  margin-left: auto;
+}
+.ui-pal__empty {
+  margin: 0;
+  padding: 22px 18px 26px;
+  color: var(--ui-muted);
+}
+
+/* Bullroom: cartão da primeira visita (ui/welcome.ts), no lugar da gaveta. */
+.ui-welcome {
+  position: fixed;
+  z-index: 19;
+  bottom: var(--gap);
+  right: var(--gap);
+  width: min(340px, calc(100vw - var(--gap) * 2));
+  padding: 16px 18px 14px;
+}
+.ui-welcome h2 {
+  margin: 0 0 12px;
+  font: 700 16px/1.2 var(--font-ui);
+}
+.ui-welcome__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-welcome__rows li {
+  display: grid;
+  grid-template-columns: 94px 1fr;
+  align-items: center;
+  gap: 12px;
+  color: #c9d1e2;
+}
+.ui-welcome__sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.ui-welcome__chip {
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: rgba(12, 16, 22, 0.9);
+  font: 800 11px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.ui-welcome__chip.is-gain {
+  color: #4ade80;
+}
+.ui-welcome__chip.is-loss {
+  color: #f87171;
+}
+.ui-welcome__chip.is-sim {
+  color: #fac665;
+}
+.ui-welcome__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.ui-welcome__foot .ui-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bullroom: no feed não há conta; sem estas grades, o chip escondido empurrava todas as colunas. */
+.ui-feed__item.is-trading .ui-feed__row {
+  grid-template-columns: 58px 20px 84px minmax(0, 118px) 18px minmax(0, 1fr);
+}
+.ui-feed__item.is-trading.is-pair-said .ui-feed__row {
+  grid-template-columns: 58px 20px 84px 18px minmax(0, 1fr);
+}
+
+@media (max-width: 1240px) {
+  .ui-cmdk {
+    flex: none;
+    width: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .ui-cmdk__text,
+  .ui-cmdk .ui-kbd {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .ui-topbar.is-trading .ui-topbar__right {
+    margin-left: 0;
+  }
+  .ui-welcome {
+    bottom: calc(var(--feed-head) + var(--gap) * 2 + env(safe-area-inset-bottom, 0px));
+  }
+  .ui-pal__row {
+    min-height: 44px;
+  }
+  .ui-dialog.ui-pal {
+    max-height: 72vh;
+    margin-top: 8px;
+  }
+}

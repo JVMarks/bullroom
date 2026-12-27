@@ -12,6 +12,15 @@ do meio (0.**3**.0).
 
 ### Novo
 
+- **Buscar ou abrir (Ctrl+K).** Um botão no topo abre a busca de tudo: salas, robôs, painéis e ações, com atalho para quem está
+  melhor e quem está pior agora. Antes, Análises, Nostr, Agenda e outros painéis só abriam por dentro de Configurações.
+- **Como ler a sala.** Na primeira visita, um cartão explica em três linhas o valor sobre a cabeça, quem está operando e o selo de
+  dados simulados ou ao vivo. Fechou, não volta (`?intro=0` abre sem ele).
+- **Luz de foco.** Ao escolher uma sala ou um robô, o resto do prédio escurece e a sala dele fica acesa.
+- **Resultado de cada operação.** Quando um robô fecha uma posição, o resultado sobe ao lado do balão. Ganho e perda têm o mesmo
+  tamanho e o mesmo tempo.
+- **Feed de operações legível.** As colunas não cortam mais o par e o texto da operação.
+- **Mais leve com muitos robôs.** Os sprites não são mais lidos de volta da placa de vídeo, e os números usam formatadores prontos.
 - **Salas de trading sem restos do escritório.** O cartão da sala não mostra mais caminho `openspread://`, botão de copiar
   nem chip de conta, e a lista se chama Robôs, Corretoras ou Carteiras. Em Sons, as dicas dizem a verdade: no Bullroom os
   alertas aparecem só na tela. No celular, o par que não cabe na placa quebra na barra ("USDT/" e "USDC") em vez de ser cortado.

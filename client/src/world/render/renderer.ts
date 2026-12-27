@@ -16,7 +16,7 @@ import { cobwebScale, hourglassIcon, HOURGLASS_FLIP_MS, STORM_LIFT } from '../si
 import type { Sim } from '../sim/sim';
 import { buildAnim, furnitureScale, NO_ANIM, sweepDelay, type BuildAnim } from './anim';
 import { daylightModeOf, parseHourParam } from './daylight';
-import { RoomFxRenderer } from './github-fx';
+import { reducedMotion, RoomFxRenderer } from './github-fx';
 import { Lighting } from './lighting';
 import { Particles } from './particles';
 import { carSprite, propSprite, shadowSprite } from './props';
@@ -521,6 +521,7 @@ export class Renderer {
         if (!vis.room?.info.simulation) drawSeasonalLights(ctx, this.theme, vis.layout, vis.room ? vis.room.light(now) : 1, this.wallScreenSpans(vis));
       }
     }
+    this.drawSpotlight(sel, dt, vx0, vy0, vx1, vy1);
     // giroflex e balão "!" do alarme de CI (brilham também no escuro)
     this.roomFx.drawLights(ctx, this.sim, this.heads, now, view);
 
@@ -915,7 +916,7 @@ export class Renderer {
       const sx = x - sprite.ax;
       const sy = y - sprite.ay;
       ctx.drawImage(sprite.canvas, sx, sy);
-      const b = opaqueBounds(sprite.canvas);
+      const b = sprite.opaque ?? opaqueBounds(sprite.canvas);
       head.bx = sx + b.x;
       head.by = sy + b.y;
       head.bw = b.w;
@@ -1267,6 +1268,61 @@ export class Renderer {
       ctx.fillRect(s.x, s.y, s.w, s.h);
     }
     this.lighting.drawGlows(ctx, this, view, now);
+  }
+
+  /** Luz de foco do Bullroom: força atual (0 a 1) e a área iluminada (px do mundo). */
+  private spot = { on: 0, x0: 0, y0: 0, x1: 0, y1: 0 };
+
+  /**
+   * Bullroom: com uma sala ou um robô escolhido, o resto do prédio escurece e a área dele fica acesa, para o olho ir
+   * direto a quem está na gaveta. A luz desliza de uma sala para a outra. As bordas descem em degraus (pixel art).
+   */
+  private drawSpotlight(sel: { agent: string | null; room: string | null }, dt: number, vx0: number, vy0: number, vx1: number, vy1: number): void {
+    const s = this.spot;
+    let area: AreaVis | undefined;
+    if (sel.room) area = [...this.areas.values()].find((v) => v.room?.id === sel.room && v.room.info.trading);
+    else if (sel.agent) {
+      const ch = this.sim.chars.get(sel.agent);
+      if (ch && (ch.info.trading || ch.info.badge)) {
+        for (const v of this.areas.values()) {
+          const p = v.px;
+          if (ch.x >= p.x && ch.x < p.x + p.w && ch.y >= p.y && ch.y < p.y + p.h) area = v;
+        }
+      }
+    }
+    const jump = reducedMotion();
+    const k = jump ? 1 : 1 - Math.exp(-dt * 9);
+    if (area) {
+      const p = area.px;
+      const to = { x0: p.x, y0: p.y - 8, x1: p.x + p.w, y1: p.y + p.h };
+      const m = s.on < 0.02 ? 1 : k;
+      s.x0 += (to.x0 - s.x0) * m;
+      s.y0 += (to.y0 - s.y0) * m;
+      s.x1 += (to.x1 - s.x1) * m;
+      s.y1 += (to.y1 - s.y1) * m;
+    }
+    s.on += ((area ? 1 : 0) - s.on) * k;
+    if (s.on < 0.02) {
+      s.on = 0;
+      return;
+    }
+    const { ctx } = this;
+    ctx.fillStyle = `rgba(7,9,20,${(0.17 * s.on).toFixed(3)})`;
+    for (let i = 0; i < 3; i++) {
+      const g = i * 5;
+      const x0 = Math.max(vx0, Math.round(s.x0) - g);
+      const x1 = Math.min(vx1, Math.round(s.x1) + g);
+      const y0 = Math.max(vy0, Math.round(s.y0) - g);
+      const y1 = Math.min(vy1, Math.round(s.y1) + g);
+      if (x1 <= x0 || y1 <= y0) {
+        ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+        continue;
+      }
+      ctx.fillRect(vx0, vy0, vx1 - vx0, y0 - vy0);
+      ctx.fillRect(vx0, y1, vx1 - vx0, vy1 - y1);
+      ctx.fillRect(vx0, y0, x0 - vx0, y1 - y0);
+      ctx.fillRect(x1, y0, vx1 - x1, y1 - y0);
+    }
   }
 
   /** Onde está o telão largo da sala (px do mundo), para as luzinhas da época não passarem por cima dele. */

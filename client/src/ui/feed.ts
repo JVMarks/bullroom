@@ -230,6 +230,12 @@ export class FeedPanel implements UiComponent {
     setText(room, f.roomName);
     setText(icon, f.activity.icon);
     setText(text, f.activity.text);
+    // Bullroom: sem a coluna da conta; e sem a da sala quando o texto já diz o par ("COMPRA USDT/USDC · ...")
+    const trading = tradingOffice(this.ctx.store.snapshot);
+    const said = trading && f.activity.text.includes(f.roomName);
+    setHidden(room, said);
+    li.classList.toggle('is-trading', trading);
+    li.classList.toggle('is-pair-said', said);
     li.classList.toggle('is-error', !!f.activity.error);
     li.classList.toggle('is-social', f.id.startsWith('social:'));
     // Fim de um shell (✅ terminou / ❌ falhou ou foi interrompido): linha com destaque próprio.

@@ -13,6 +13,7 @@ import { UsageCards } from './usage';
 import { VersionChip } from './version';
 import { wordmark } from './widgets';
 import { chipView } from './live-model';
+import { PALETTE_KEYS } from './palette';
 import { PortfolioBar } from './portfolio';
 import { tr } from '../../../shared/i18n';
 
@@ -150,6 +151,16 @@ export class TopBar implements UiComponent {
       iconButton(ICONS.help, tr('Ajuda (?)'), () => ctx.openHelp()),
     );
     this.panelGroup = panelGroup;
+    // Bullroom: a porta de entrada visível para salas, robôs e painéis (CSS: só nos modos de trading).
+    const paletteIcon = h('span', { class: 'ui-cmdk__icon', attrs: { 'aria-hidden': 'true' } });
+    paletteIcon.innerHTML = ICONS.search;
+    const paletteBtn = h(
+      'button',
+      { class: 'ui-cmdk', type: 'button', title: tr('Buscar ou abrir ({0})', [PALETTE_KEYS]), attrs: { 'aria-label': tr('Buscar ou abrir'), 'aria-haspopup': 'dialog' }, on: { click: () => ctx.togglePalette() } },
+      paletteIcon,
+      h('span', { class: 'ui-cmdk__text', text: tr('Buscar ou abrir') }),
+      h('kbd', { class: 'ui-kbd', text: PALETTE_KEYS }),
+    );
 
     this.el = h(
       'header',
@@ -169,6 +180,7 @@ export class TopBar implements UiComponent {
       this.portfolio.el,
       this.liveChip,
       this.usage.el,
+      paletteBtn,
       h('div', { class: 'ui-topbar__right' }, viewGroup, panelGroup),
     );
   }
